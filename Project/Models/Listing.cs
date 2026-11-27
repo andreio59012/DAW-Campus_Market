@@ -45,19 +45,20 @@ namespace CampusMarket.Models
         [Required(ErrorMessage = "Categoria este obligatorie")]
         public int CategoryId { get; set; }
 
+        // [Required(ErrorMessage = "Imaginea cu produsul este obligatorie")]
         public string? ImagePath { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? PublishedAt { get; set; }
-
-        public ProductStatus ProductStatus { get; set; } = ProductStatus.Used;
+        [Required(ErrorMessage = "Starea produsului este obligatorie")]
+        public ProductStatus ProductStatus { get; set; }
         public ListingStatus ListingStatus { get; set; } = ListingStatus.Pending;
         public string? ListingAdminFeedback { get; set; }
-
+        [Required(ErrorMessage = "Stocul este obligatoriu")]
         [Range(0,100000, ErrorMessage = "Stocul nu trebuie să fie negativ")]
         public int Stock { get; set; } = 1;
 
         // Virtual Getters
-        public virtual Category Category { get; set; } = null!;
+        public virtual Category? Category { get; set; } = null!;
         public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
         public virtual ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
 
