@@ -1,25 +1,28 @@
-﻿@model CampusMarket.Models.Listing
+﻿@model Listing
 
-@{ ViewBag.Title = "Adăugare anunt"; }
+@{ ViewBag.Title = "Adăugare anunț"; }
 
-<h2 class="text-center mt-5">Adăugare anunt</h2>
+<h2 class="text-center mt-5">Adăugare anunț</h2>
 <br/>
 <div class="container mt-5">
     <div class="row">
         <div class="col-6 offset-3">
             <form method="post" asp-action="New" asp-controller="Listings">
+                <div asp-validation-summary="All" class="text-danger"></div>
 
                 <div class="form-group">
-                    <label asp-for="Title" class="form-label">Titlul anuntului</label>
+                    <label asp-for="Title" class="form-label">Titlul anunțului</label>
                     <br />
                     <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
                     <br /><br />
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="Description" class="form-label">Descrierea anuntului</label>
+                    <label asp-for="Description" class="form-label">Descrierea anunțului</label>
                     <br />
                     <textarea asp-for="Description" class="form-control"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
                     <br /><br />
                 </div>
 
@@ -29,9 +32,44 @@
                     <select asp-for="CategoryId" asp-items="Model.CategorySelection" class="form-select">
                         <option value="">Selectați categoria</option>
                     </select>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
                     <br />
                 </div>
-                <button class="btn btn-success" type="submit">Adaugă anuntul</button>
+
+                <div class="form-group">
+                    <label asp-for="ProductStatus" class="form-label">Selectați starea produsului</label>
+                    <br />
+                    <select asp-for="ProductStatus" asp-items="Html.GetEnumSelectList<ProductStatus>()" class="form-select">
+                        <option value="">Selectați starea produsului</option>
+                    </select>
+                    <span asp-validation-for="ProductStatus" class="text-danger"></span>
+                    <br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Price" class="form-label">Prețul (Lei)</label>
+                    <br />
+                    <input asp-for="Price" class="form-control" type="number" step="0.01"     
+                     />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                    <br /><br />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Stock" class="form-label">Stocul</label>
+                    <br />
+                    <input asp-for="Stock" class="form-control" type="number" data-val-digits="Stocul trebuie să fie un număr natural" />
+                    <span asp-validation-for="Stock" class="text-danger"></span>
+                    <br /><br />
+                </div>
+                <div class="form-group">
+                    <label asp-for="ImagePath" class="form-label">(BETA) Atașați o imagine cu produsul</label>
+                    <br />
+                    <input asp-for="ImagePath" class="form-control" />
+                    <span asp-validation-for="ImagePath" class="text-danger"></span>
+                    <br /><br />
+                </div>
+                <button class="btn btn-success" type="submit">Adaugă anunțul</button>
             </form>
         </div>
     </div>

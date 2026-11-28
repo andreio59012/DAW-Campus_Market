@@ -18,16 +18,15 @@ namespace CampusMarket.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var query = db.Listings
-                          .Include(e => e.Category);
-            //.OrderBy(e => e.Date);
+            var listings = await db.Listings
+                          .Include(e => e.Category)
+                          .OrderByDescending(e => e.CreatedAt)
+                          .ToListAsync();    
 
-            ViewBag.Listings = await query.ToListAsync();
+            if (TempData.ContainsKey("Message"))
+                ViewBag.Message = TempData["Message"];
 
-            if (TempData.ContainsKey("message"))
-                ViewBag.Message = TempData["message"];
-
-            return View();
+            return View(listings);
         }
 
         public async Task<IActionResult> Show(int id)
@@ -35,8 +34,7 @@ namespace CampusMarket.Controllers
             Listing? ls = await db.Listings
                                 .Include(e => e.Category)
                                 .Include(e => e.Reviews)
-                                .Where(e => e.Id == id)
-                                .FirstOrDefaultAsync();
+                                .FirstOrDefaultAsync(e => e.Id == id);
 
             if (ls is null)
                 return NotFound();
@@ -47,7 +45,7 @@ namespace CampusMarket.Controllers
         public async Task<IActionResult> New()
         {
             Listing ls = new Listing();
-            //ls.Categ = await GetAllCategories();
+            ls.CategorySelection = await GetAllCategories();
 
             return View(ls);
         }
@@ -55,18 +53,75 @@ namespace CampusMarket.Controllers
         [HttpPost]
         public async Task<IActionResult> New(Listing ls)
         {
-            try
+            if (ModelState.IsValid)
             {
                 db.Listings.Add(ls);
                 await db.SaveChangesAsync();
-                TempData["Message"] = "Anuntul a fost adaugat";
+                TempData["Message"] = "Anunțul " + ls.Title + " a fost adăugat";
                 return RedirectToAction("Index");
             }
-            catch (Exception)
+            else
             {
-                //ls.CategoryListing = await GetAllCategories();
+                ls.CategorySelection = await GetAllCategories();
                 return View(ls);
             }
+        }
+
+        public async Task<IActionResult> Edit(int id)
+        {
+            Listing? ls = await db.Listings
+                                   .Include (e => e.Category)
+                                   .FirstOrDefaultAsync(e => e.Id == id);
+            if (ls is null)
+                return NotFound();
+
+            ls.CategorySelection = await GetAllCategories();
+            return View(ls);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id, Listing requestListing)
+        {
+            Listing? ls = await db.Listings.FindAsync(id);
+
+            if (ls is null)
+                return NotFound();
+            if (ModelState.IsValid)
+            {
+                ls.Title = requestListing.Title;
+                ls.Description = requestListing.Description;
+                ls.Price = requestListing.Price;
+                ls.Stock = requestListing.Stock;
+                ls.CategoryId = requestListing.CategoryId;
+                ls.ProductStatus = requestListing.ProductStatus;
+                ls.ImagePath = requestListing.ImagePath;
+                await db.SaveChangesAsync();
+                TempData["Message"] = "Anunțul " + ls.Title + " a fost modificat";
+                return RedirectToAction("Index");
+            }
+            else
+            {
+                requestListing.CategorySelection = await GetAllCategories();
+                return View(requestListing);
+            }
+        }
+
+        [NonAction]
+        public async Task<IEnumerable<SelectListItem>> GetAllCategories()
+        {
+            var selectList = new List<SelectListItem>();
+            var categories = await (from cat in db.Categories
+                                    orderby cat.CategoryName
+                                    select cat).ToListAsync();
+            foreach (var category in categories)
+            {
+                selectList.Add(new SelectListItem
+                {
+                    Value = category.Id.ToString(),
+                    Text = category.CategoryName
+                });
+            }
+            return selectList;
         }
     }
 }
