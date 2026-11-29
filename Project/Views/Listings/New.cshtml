@@ -19,7 +19,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="Description" class="form-label">Descrierea anunțului</label>
+                    <label asp-for="Description" class="form-label">Descrierea produsului</label>
                     <br />
                     <textarea asp-for="Description" class="form-control"></textarea>
                     <span asp-validation-for="Description" class="text-danger"></span>
@@ -27,7 +27,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="CategoryId" class="form-label">Selectați categoria</label>
+                    <label asp-for="CategoryId" class="form-label">Categoria produsului</label>
                     <br />
                     <select asp-for="CategoryId" asp-items="Model.CategorySelection" class="form-select">
                         <option value="">Selectați categoria</option>
@@ -37,7 +37,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="ProductStatus" class="form-label">Selectați starea produsului</label>
+                    <label asp-for="ProductStatus" class="form-label">Starea produsului</label>
                     <br />
                     <select asp-for="ProductStatus" asp-items="Html.GetEnumSelectList<ProductStatus>()" class="form-select">
                         <option value="">Selectați starea produsului</option>
