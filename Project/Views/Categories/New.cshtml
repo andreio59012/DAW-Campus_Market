@@ -12,6 +12,7 @@
                     <label asp-for="CategoryName" class="form-label">Numele categoriei</label>
                     <br/>
                     <input asp-for="CategoryName" class="form-control"/>
+                    <span asp-validation-for="CategoryName" class="text-danger"></span>
                     <br/><br/>
                 </div>
                 <button class="btn btn-success" type="submit">Adaugă categoria</button>

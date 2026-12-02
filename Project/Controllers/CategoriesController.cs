@@ -7,96 +7,101 @@ namespace CampusMarket.Controllers;
 
 public class CategoriesController : Controller
 {
-    private readonly ApplicationDbContext db;
+	private readonly ApplicationDbContext db;
 
-    public CategoriesController(ApplicationDbContext context)
-    {
-        db = context;
-    }
+	public CategoriesController(ApplicationDbContext context)
+	{
+		db = context;
+	}
 
-    public async Task<IActionResult> Index()
-    {
-        if (TempData.ContainsKey("message"))
-            ViewBag.Message = TempData["message"];
+	[HttpGet]
+	public async Task<IActionResult> Index()
+	{
+		if (TempData.ContainsKey("message"))
+			ViewBag.Message = TempData["message"];
 
-        var categories = await (from category in db.Categories
-                                orderby category.CategoryName
-                                select category).ToListAsync();
+		var categories = await (from category in db.Categories
+								orderby category.CategoryName
+								select category).ToListAsync();
 
-        ViewBag.Categories = categories;
-        return View();
-    }
+		ViewBag.Categories = categories;
+		return View();
+	}
 
-    public async Task<IActionResult> Show(int id)
-    {
-        Category? category = await db.Categories.FindAsync(id);
+	[HttpGet]
+	public async Task<IActionResult> Show(int id)
+	{
+		Category? category = await db.Categories.FindAsync(id);
 
-        if (category is null)
-            return NotFound();
+		if (category is null)
+			return NotFound();
 
-        return View(category);
-    }
+		return View(category);
+	}
 
-    public IActionResult New() => View();
+	[HttpGet]
+	public IActionResult New() => View();
 
-    [HttpPost]
-    public async Task<IActionResult> New(Category cat)
-    {
-        try
-        {
-            db.Categories.Add(cat);
-            await db.SaveChangesAsync();
-            TempData["message"] = "Categoria a fost adăugată";
-            return RedirectToAction("Index");
-        }
-        catch (Exception)
-        {
-            return View(cat);
-        }
-    }
+	[HttpPost]
+	public async Task<IActionResult> New(Category cat)
+	{
+		if(!ModelState.IsValid)
+			return View(cat);
 
-    public async Task<IActionResult> Edit(int id)
-    {
-        Category? category = await db.Categories.FindAsync(id);
+		db.Categories.Add(cat);
 
-        if (category is null)
-            return NotFound();
+		await db.SaveChangesAsync();
 
-        return View(category);
-    }
+		TempData["message"] = "Categoria a fost adăugată";
 
-    [HttpPost]
-    public async Task<IActionResult> Edit(int id, Category requestCategory)
-    {
-        Category? category = await db.Categories.FindAsync(id);
+		return RedirectToAction("Index");
+	}
 
-        if (category is null)
-            return NotFound();
+	[HttpGet]
+	public async Task<IActionResult> Edit(int id)
+	{
+		Category? category = await db.Categories.FindAsync(id);
 
-        try
-        {
-            category.CategoryName = requestCategory.CategoryName;
-            await db.SaveChangesAsync();
-            TempData["message"] = "Categoria a fost modificată";
-            return RedirectToAction("Index");
-        }
-        catch (Exception)
-        {
-            return View(requestCategory);
-        }
-    }
+		if (category is null)
+			return NotFound();
 
-    [HttpPost]
-    public async Task<IActionResult> Delete(int id)
-    {
-        Category? category = await db.Categories.FindAsync(id);
+		return View(category);
+	}
 
-        if (category is null)
-            return NotFound();
+	[HttpPost]
+	public async Task<IActionResult> Edit(int id, Category requestCategory)
+	{
+		Category? category = await db.Categories.FindAsync(id);
 
-        db.Categories.Remove(category);
-        await db.SaveChangesAsync();
-        TempData["message"] = "Categoria a fost ștearsă";
-        return RedirectToAction("Index");
-    }
+		if (category is null)
+			return NotFound();
+
+		if(!ModelState.IsValid)
+			return View(requestCategory);
+
+		category.CategoryName = requestCategory.CategoryName;
+		
+		await db.SaveChangesAsync();
+		
+		TempData["message"] = "Categoria a fost modificată";
+		
+		return RedirectToAction("Index");
+	}
+
+	[HttpPost]
+	public async Task<IActionResult> Delete(int id)
+	{
+		Category? category = await db.Categories.FindAsync(id);
+
+		if (category is null)
+			return NotFound();
+
+		db.Categories.Remove(category);
+
+		await db.SaveChangesAsync();
+
+		TempData["message"] = "Categoria a fost ștearsă";
+
+		return RedirectToAction("Index");
+	}
 }
