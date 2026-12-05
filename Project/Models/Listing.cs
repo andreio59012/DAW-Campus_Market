@@ -45,8 +45,8 @@ namespace CampusMarket.Models
         [Required(ErrorMessage = "Categoria este obligatorie")]
         public int CategoryId { get; set; }
 
-        // [Required(ErrorMessage = "Imaginea cu produsul este obligatorie")]
-        public string? ImagePath { get; set; }
+        [Required(ErrorMessage = "Imaginea cu produsul este obligatorie")]
+        public string Image { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? PublishedAt { get; set; }
         [Required(ErrorMessage = "Starea produsului este obligatorie")]

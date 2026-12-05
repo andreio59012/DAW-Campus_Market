@@ -10,12 +10,15 @@ namespace CampusMarket.Controllers
     public class ListingsController : Controller
     {
         private readonly ApplicationDbContext db;
+        private readonly IWebHostEnvironment _env;
 
-        public ListingsController(ApplicationDbContext context)
+        public ListingsController(ApplicationDbContext context, IWebHostEnvironment env)
         {
             db = context;
+            _env = env;
         }
 
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var listings = await db.Listings
@@ -23,12 +26,16 @@ namespace CampusMarket.Controllers
                           .OrderByDescending(e => e.CreatedAt)
                           .ToListAsync();    
 
-            if (TempData.ContainsKey("Message"))
-                ViewBag.Message = TempData["Message"];
+            if (TempData.ContainsKey("message"))
+            {
+                ViewBag.Message = TempData["message"];
+                ViewBag.Alert = TempData["messageType"];
+            }
 
             return View(listings);
         }
 
+        [HttpGet]
         public async Task<IActionResult> Show(int id)
         {
             Listing? ls = await db.Listings
@@ -42,6 +49,7 @@ namespace CampusMarket.Controllers
             return View(ls);
         }
 
+        [HttpGet]
         public async Task<IActionResult> New()
         {
             Listing ls = new Listing();
@@ -51,22 +59,56 @@ namespace CampusMarket.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> New(Listing ls)
+        public async Task<IActionResult> New(Listing ls, IFormFile? Image)
         {
-            if (ModelState.IsValid)
+            if (Image != null && Image.Length > 0)
+            {
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                var fileExtension = Path.GetExtension(Image.FileName).ToLowerInvariant();
+
+                if (!allowedExtensions.Contains(fileExtension))
+                {
+                    ModelState.AddModelError("Image", "Fișierul trebuie să fie o imagine (jpg, jpeg, png)");
+                    ls.CategorySelection = await GetAllCategories();
+                    return View(ls); 
+                }
+
+                if (Image.Length > 10 * 1024 * 1024)
+                {
+                    ModelState.AddModelError("Image", "Fișierul nu trebuie să depășească 10 MB");
+                    ls.CategorySelection = await GetAllCategories();
+                    return View(ls);
+                }
+
+                var fileName = Guid.NewGuid().ToString() + fileExtension;
+                Directory.CreateDirectory(Path.Combine(_env.WebRootPath, "images"));
+                var storagePath = Path.Combine(_env.WebRootPath, "images", fileName);
+                var databaseFileName = "/images/" + fileName;
+
+                using (var fileStream = new FileStream(storagePath, FileMode.Create))
+                {
+                    await Image.CopyToAsync(fileStream);
+                }
+
+                ModelState.Remove(nameof(ls.Image));
+                ls.Image = databaseFileName;
+            }
+
+
+            if (TryValidateModel(ls))
             {
                 db.Listings.Add(ls);
                 await db.SaveChangesAsync();
-                TempData["Message"] = "Anunțul " + ls.Title + " a fost adăugat";
-                return RedirectToAction("Index");
+                TempData["message"] = "Anunțul " + ls.Title + " a fost adăugat";
+                TempData["messageType"] = "alert-success";
+                return RedirectToAction("Index", "Listings");
             }
-            else
-            {
-                ls.CategorySelection = await GetAllCategories();
-                return View(ls);
-            }
+
+            ls.CategorySelection = await GetAllCategories();
+            return View(ls);
         }
 
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             Listing? ls = await db.Listings
@@ -80,13 +122,54 @@ namespace CampusMarket.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, Listing requestListing)
+        public async Task<IActionResult> Edit(int id, Listing requestListing, IFormFile? Image)
         {
             Listing? ls = await db.Listings.FindAsync(id);
 
-            if (ls is null)
-                return NotFound();
-            if (ModelState.IsValid)
+            if (ls is null) return NotFound();
+
+            // New image is inserted => validate it
+            if (Image != null && Image.Length > 0)
+            {
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
+                var fileExtension = Path.GetExtension(Image.FileName).ToLowerInvariant();
+
+                if (!allowedExtensions.Contains(fileExtension))
+                {
+                    ModelState.AddModelError("Image", "Fișierul trebuie să fie o imagine (jpg, jpeg, png)");
+                    requestListing.CategorySelection = await GetAllCategories();
+                    return View(requestListing);
+                }
+
+                if (Image.Length > 10 * 1024 * 1024)
+                {
+                    ModelState.AddModelError("Image", "Fișierul nu trebuie să depășească 10 MB");
+                    requestListing.CategorySelection = await GetAllCategories();
+                    return View(requestListing);
+                }
+
+                var fileName = Guid.NewGuid().ToString() + fileExtension;
+                Directory.CreateDirectory(Path.Combine(_env.WebRootPath, "images"));
+                var storagePath = Path.Combine(_env.WebRootPath, "images", fileName);
+                var databaseFileName = "/images/" + fileName;
+
+                using (var fileStream = new FileStream(storagePath, FileMode.Create))
+                {
+                    await Image.CopyToAsync(fileStream);
+                }
+
+                ModelState.Remove(nameof(requestListing.Image));
+                requestListing.Image = databaseFileName;
+            }
+            // Listing already has an image or no change is made => keep it
+            else if (!string.IsNullOrEmpty(ls.Image))
+            {
+                ModelState.Remove(nameof(requestListing.Image));
+                requestListing.Image = ls.Image;
+            }
+
+
+            if (TryValidateModel(requestListing))
             {
                 ls.Title = requestListing.Title;
                 ls.Description = requestListing.Description;
@@ -94,16 +177,29 @@ namespace CampusMarket.Controllers
                 ls.Stock = requestListing.Stock;
                 ls.CategoryId = requestListing.CategoryId;
                 ls.ProductStatus = requestListing.ProductStatus;
-                ls.ImagePath = requestListing.ImagePath;
+                ls.Image = requestListing.Image;
                 await db.SaveChangesAsync();
-                TempData["Message"] = "Anunțul " + ls.Title + " a fost modificat";
-                return RedirectToAction("Index");
+                TempData["message"] = "Anunțul " + ls.Title + " a fost modificat";
+                TempData["messageType"] = "alert-success";
+                return RedirectToAction("Index", "Listings");
             }
-            else
-            {
-                requestListing.CategorySelection = await GetAllCategories();
-                return View(requestListing);
-            }
+
+            ls.CategorySelection = await GetAllCategories();
+            return View(ls);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete(int id)
+        {
+            Listing? ls = await db.Listings.FindAsync(id);
+
+            if (ls is null) return NotFound();
+
+            db.Listings.Remove(ls);
+            await db.SaveChangesAsync();
+            TempData["message"] = "Anunțul " + ls.Title + " a fost șters";
+            TempData["messageType"] = "alert-success";
+            return RedirectToAction("Index");
         }
 
         [NonAction]
