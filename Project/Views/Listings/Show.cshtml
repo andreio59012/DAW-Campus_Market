@@ -1,27 +1,30 @@
-﻿@model CampusMarket.Models.Listing
+﻿@model Listing
 
-@{ ViewBag.Title = "Afișare anunt"; }
+@{ ViewBag.Title = "Afișare anunț"; }
 
 <div class="d-flex justify-content-center gap-2">
-    <a class="btn btn-outline-success" asp-controller="Listings" asp-action="Index">Afișare anunt</a>
-    <a class="btn btn-outline-success" asp-controller="Listings" asp-action="New">Adaugă anunt</a>
+    <a class="btn btn-outline-success" asp-controller="Listings" asp-action="Index">Afișare anunțuri</a>
+    <a class="btn btn-outline-success" asp-controller="Listings" asp-action="New">Adaugă anunț</a>
 </div>
 <br/>
 <div class="card">
     <div class="card-body">
         <h3 class="card-title alert-success py-3 px-3 rounded-2">@Model.Title</h3>
-        <div class="card-text">Descrierea</div>
-        @Model.Description
-        <div class="d-flex justify-content-between flex-row mt-5">
-            <div><i class="bi bi-globe"></i> Numele categoriei</div>
-            @Model.Category.CategoryName
-        </div>
+        @if (@Model.Image != "")
+        {
+            <img src="@Model.Image" alt="Imaginea produsului" style="width: 100%; height: 450px; object-fit: cover" />
+        }
+        <div class="card-text">@Model.Description</div>
+        <div class="card-subtitle">@Model.Price Lei</div>
+        <div class="card-subtitle">În stoc: @Model.Stock</div>
+        <div class="card-text">Stare produs: @Html.DisplayFor(_ => Model.ProductStatus)</div>
+        <div class="card-text">Categoria: @Model.Category?.CategoryName</div>
     </div>
     <hr/>
     <div class="d-flex flex-row justify-content-between">
-        <a asp-controller="Listings" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Editează anuntul</a>
+        <a asp-controller="Listings" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Editează anunțul</a>
         <form method="post" asp-controller="Listings" asp-action="Delete" asp-route-id="@Model.Id">
-            <button class="btn btn-danger" type="submit">Șterge anuntul</button>
+            <button class="btn btn-danger" type="submit">Șterge anunțul</button>
         </form>
     </div>
 </div>
