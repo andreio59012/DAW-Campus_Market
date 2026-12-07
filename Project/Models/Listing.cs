@@ -65,5 +65,11 @@ namespace CampusMarket.Models
         // Stuff for the UI
         [NotMapped]
         public IEnumerable<SelectListItem> CategorySelection { get; set; } = Enumerable.Empty<SelectListItem>();
+
+        [NotMapped]
+        public double? AverageRating =>
+            Reviews is not null && Reviews.Any(r => r.Rating.HasValue)
+            ? Math.Round(Reviews.Where(r => r.Rating.HasValue).Average(r => r.Rating!.Value), 2)
+            : null;
     }
 }
