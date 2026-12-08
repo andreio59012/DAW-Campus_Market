@@ -151,17 +151,20 @@ namespace CampusMarket.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, Listing requestListing, IFormFile? Image)
+        public async Task<IActionResult> Edit(int id, Listing requestListing, IFormFile? ImageFile)
         {
             Listing? ls = await db.Listings.FindAsync(id);
 
             if (ls is null) return NotFound();
 
+            string? oldImage = ls.Image;
+            bool isUpdated = false;
+
             // New image is inserted => validate it
-            if (Image != null && Image.Length > 0)
+            if (ImageFile != null && ImageFile.Length > 0)
             {
                 var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
-                var fileExtension = Path.GetExtension(Image.FileName).ToLowerInvariant();
+                var fileExtension = Path.GetExtension(ImageFile.FileName).ToLowerInvariant();
 
                 if (!allowedExtensions.Contains(fileExtension))
                 {
@@ -170,7 +173,7 @@ namespace CampusMarket.Controllers
                     return View(requestListing);
                 }
 
-                if (Image.Length > 10 * 1024 * 1024)
+                if (ImageFile.Length > 10 * 1024 * 1024)
                 {
                     ModelState.AddModelError("Image", "Fișierul nu trebuie să depășească 10 MB");
                     requestListing.CategorySelection = await GetAllCategories();
@@ -184,11 +187,12 @@ namespace CampusMarket.Controllers
 
                 using (var fileStream = new FileStream(storagePath, FileMode.Create))
                 {
-                    await Image.CopyToAsync(fileStream);
+                    await ImageFile.CopyToAsync(fileStream);
                 }
 
                 ModelState.Remove(nameof(requestListing.Image));
                 requestListing.Image = databaseFileName;
+                isUpdated = true;
             }
             // Listing already has an image or no change is made => keep it
             else if (!string.IsNullOrEmpty(ls.Image))
@@ -208,13 +212,20 @@ namespace CampusMarket.Controllers
                 ls.ProductStatus = requestListing.ProductStatus;
                 ls.Image = requestListing.Image;
                 await db.SaveChangesAsync();
+
+                if (isUpdated && !string.IsNullOrEmpty(oldImage))
+                {
+                    var oldImagePath = Path.Combine(_env.WebRootPath, oldImage.TrimStart('/'));
+                    if (System.IO.File.Exists(oldImagePath)) System.IO.File.Delete(oldImagePath);
+                }
+
                 TempData["message"] = "Anunțul " + ls.Title + " a fost modificat";
                 TempData["messageType"] = "alert-success";
                 return RedirectToAction("Index", "Listings");
             }
 
-            ls.CategorySelection = await GetAllCategories();
-            return View(ls);
+            requestListing.CategorySelection = await GetAllCategories();
+            return View(requestListing);
         }
 
         [HttpPost]
