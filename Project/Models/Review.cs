@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CampusMarket.Models
 {
@@ -8,13 +9,15 @@ namespace CampusMarket.Models
         [Key]
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Conținutul recenziei este obligatoriu")]
-        public string Content { get; set; } = string.Empty;
+        public string? Content { get; set; }
 
-        public int ListingId { get; set; }
+        [Range(1, 5, ErrorMessage = "Ratingul trebuie să fie între 1 și 5")]
+        public int? Rating { get; set; }
+
         public DateTime Date { get; set; }
 
-        // Virtual
-        public virtual Listing Listing { get; set; } = null!;
+        public int ListingId { get; set; }
+
+        public virtual Listing? Listing { get; set; } = null!;
     }
 }

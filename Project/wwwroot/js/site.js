@@ -1,4 +1,16 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿document.querySelectorAll('.star-rating:not(.readonly) label').forEach(star => {
+    star.addEventListener('click', function () {
+        this.style.transform = 'scale(1.2)';
+        setTimeout(() => {
+            this.style.transform = 'scale(1)';
+        }, 200);
+    });
+});
 
-// Write your JavaScript code.
+
+document.querySelectorAll('.btn-reset-rating').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const checked = btn.closest('.rating-wrapper')?.querySelector('input[name="Rating"]:checked');
+        if (checked) checked.checked = false;
+    });
+});
