@@ -1,0 +1,47 @@
+﻿@model Review
+
+@{
+	ViewBag.Title = "Editare recenzie";
+}
+
+<h2 class="text-center mt-5">Editare recenzie</h2>
+
+<br />
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-2"></div>
+        <div class="col-md-8">
+            <div asp-validation-summary="All" class="text-danger mb-2"></div>
+            <form method="post" asp-controller="Reviews" asp-action="Edit" asp-route-id="@Model.Id">
+                <input type="hidden" name="ListingId" value="@Model.ListingId"/>
+                    
+                <div class="form-group">
+                    <label class="form-label">Acordă un rating (opțional)</label>
+                    <div class="d-flex align-items-center gap-3 rating-wrapper">
+                        <div class="star-rating">
+                            @for (int i = 5; i >= 1; i--)
+                            {
+                                <input asp-for="Rating" type="radio" id="star-@i" value="@i" />
+                                <label for="star-@i"><i class="bi bi-star-fill"></i></label> 
+                            }
+                        </div>
+                               
+                        <button type="button" class="btn btn-danger btn-reset-rating">Șterge rating</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Content">Conținutul recenziei (opțional)</label>
+                    <br/>
+                    <textarea asp-for="Content" class="form-control"></textarea>
+                    <br/>
+                </div>
+                <span class="text-danger">@Html.ValidationMessage("ReviewError")</span> <br />
+                <button class="btn btn-success" type="submit">Salvează modificările</button>
+                <a class="btn btn-outline-secondary" asp-controller="Listings" asp-action="Show" asp-route-id="@Model.ListingId">Înapoi la anunț</a>
+            </form>
+        </div>
+        <div class="col-md-2"></div>
+    </div>
+</div>

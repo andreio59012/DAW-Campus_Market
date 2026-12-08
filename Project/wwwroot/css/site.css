@@ -29,3 +29,58 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+.star-rating {
+    direction: rtl;
+    display: inline-block;
+    cursor: pointer;
+    user-select: none;
+}
+
+.star-rating input {
+    display: none;
+}
+
+.star-rating label {
+    color: #ddd;
+    font-size: 24px;
+    padding: 0 2px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label,
+.star-rating input:checked ~ label {
+    color: #ffc107;
+}
+
+.rating-wrapper .btn-reset-rating {
+    display: none;
+}
+
+.rating-wrapper:has(input[name="Rating"]:checked) .btn-reset-rating {
+    display: inline-block;
+}
+
+.stars-outer {
+    position: relative;
+    display: inline-block;
+    font-size: 1.2rem;
+    color: #ddd;
+    user-select: none;
+}
+
+.stars-inner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    color: #ffc107;
+}
+
+.star-empty {
+    color: #ddd;
+}

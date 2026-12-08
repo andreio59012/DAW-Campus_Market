@@ -18,6 +18,6 @@ namespace CampusMarket.Models
 
         public int ListingId { get; set; }
 
-        public virtual Listing Listing { get; set; } = null!;
+        public virtual Listing? Listing { get; set; } = null!;
     }
 }

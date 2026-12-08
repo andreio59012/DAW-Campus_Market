@@ -1,12 +1,15 @@
 ﻿@model Listing
 
-@{ ViewBag.Title = "Afișare anunț"; }
+@{ ViewBag.Title = "Afișare anunț"; 
+
+}
 
 <div class="d-flex justify-content-center gap-2">
     <a class="btn btn-outline-success" asp-controller="Listings" asp-action="Index">Afișare anunțuri</a>
     <a class="btn btn-outline-success" asp-controller="Listings" asp-action="New">Adaugă anunț</a>
 </div>
 <br/>
+@* DETAILS ABOUT PRODUCT *@
 <div class="card">
     <div class="card-body">
         <h3 class="card-title alert-success py-3 px-3 rounded-2">@Model.Title</h3>
@@ -19,6 +22,20 @@
         <div class="card-subtitle">În stoc: @Model.Stock</div>
         <div class="card-text">Stare produs: @Html.DisplayFor(_ => Model.ProductStatus)</div>
         <div class="card-text">Categoria: @Model.Category?.CategoryName</div>
+        @if (Model.AverageRating.HasValue)
+            {
+                int percent = (int)Math.Round(Model.AverageRating.Value / 5.0 * 100);
+
+                <div class="d-inline-flex align-items-center gap-2">
+                    <div class="stars-outer">
+                        @for (int i = 1; i <= 5; i++) { <i class="bi bi-star-fill"></i> }
+                        <div class="stars-inner" style="width: @(percent)%">
+                            @for (int i = 1; i <= 5; i++) { <i class="bi bi-star-fill"></i> }
+                        </div>
+                    </div>
+                    <span class="fw-semibold">@Model.AverageRating.Value.ToString("0.00")</span>
+                </div>
+            }
     </div>
     <hr/>
     <div class="d-flex flex-row justify-content-between">
@@ -31,6 +48,7 @@
 <br/>
 <br/>
 
+@* REVIEWS *@
 @foreach (var rev in Model.Reviews)
 {
     <div class="container">
@@ -38,6 +56,15 @@
             <div class="col-md-2"></div>
             <div class="col-md-8">
                 <div>
+                    @if (rev.Rating.HasValue)
+                    {
+                        <div class="mb-1 user-select-none">
+                            @for (int i = 1; i <= 5; i++)
+                            {
+                                <i class="bi bi-star-fill @(i <= rev.Rating.Value ? "text-warning" : "star-empty")"></i>
+                            }
+                        </div>
+                    }
                     <p>@rev.Content</p>
                     <small>@rev.Date</small>
                 </div>
@@ -59,15 +86,30 @@
     </div>
 }
 
+@* ADD REVIEW *@
 <div class="container">
     <div class="row">
         <div class="col-md-2"></div>
         <div class="col-md-8">
             <div class="card">
-                <form method="post" asp-controller="Reviews" asp-action="New">
+                <div asp-validation-summary="All" class="text-danger mb-2"></div>
+                <form method="post" asp-controller="Listings" asp-action="Show">
                     <div class="card-body">
                         <input type="hidden" name="ListingId" value="@Model.Id"/>
-                        <label>Conținutul recenziei</label>
+                        <label class="form-label">Acordă un rating (opțional)</label>
+                        <div class="d-flex align-items-center gap-3 rating-wrapper">
+                            <div class="star-rating">
+                                @for (int i = 5; i >= 1; i--)
+                                    {
+                                        <input type="radio" id="star-@i" name="Rating" value="@i" />
+                                        <label for="star-@i"><i class="bi bi-star-fill"></i></label> 
+                                    }
+                            </div>
+                               
+                            <button type="button" class="btn btn-danger btn-reset-rating">Șterge rating</button>
+                        </div>
+
+                        <label>Conținutul recenziei (opțional)</label>
                         <br/>
                         <textarea class="form-control" name="Content"></textarea>
                         <br/>

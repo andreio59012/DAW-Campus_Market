@@ -2,7 +2,6 @@
 using CampusMarket.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.Build.Framework;
 using Microsoft.EntityFrameworkCore;
 
 namespace CampusMarket.Controllers
@@ -23,6 +22,7 @@ namespace CampusMarket.Controllers
         {
             var listings = await db.Listings
                           .Include(e => e.Category)
+                          .Include(e => e.Reviews)
                           .OrderByDescending(e => e.CreatedAt)
                           .ToListAsync();    
 
@@ -48,6 +48,35 @@ namespace CampusMarket.Controllers
 
             return View(ls);
         }
+
+        [HttpPost] 
+        public async Task<IActionResult> Show([FromForm] Review rev)
+        {
+            rev.Date = DateTime.Now;
+
+            if (rev.Rating is null && string.IsNullOrWhiteSpace(rev.Content))
+                ModelState.AddModelError("ReviewError", "Trebuie să acordați un rating sau să scrieți un comentariu");
+
+            if (ModelState.IsValid)
+            {
+                db.Reviews.Add(rev);
+                await db.SaveChangesAsync();
+                return Redirect("/Listings/Show/" + rev.ListingId);
+            }
+            else
+            {
+                Listing? ls = await db.Listings
+                                      .Include(e => e.Category)
+                                      .Include(e => e.Reviews)
+                                      .Where(e => e.Id == rev.ListingId)
+                                      .FirstOrDefaultAsync();
+
+                if (ls is null) return NotFound();
+
+                return View(ls);
+            }
+        }
+
 
         [HttpGet]
         public async Task<IActionResult> New()

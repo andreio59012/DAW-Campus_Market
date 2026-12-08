@@ -36,7 +36,7 @@ namespace CampusMarket.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
                 });
 
             modelBuilder.Entity("CampusMarket.Models.Listing", b =>
@@ -87,7 +87,7 @@ namespace CampusMarket.Data.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.ToTable("Listings");
+                    b.ToTable("Listings", (string)null);
                 });
 
             modelBuilder.Entity("CampusMarket.Models.Reservation", b =>
@@ -114,7 +114,7 @@ namespace CampusMarket.Data.Migrations
 
                     b.HasIndex("ListingId");
 
-                    b.ToTable("Reservations");
+                    b.ToTable("Reservations", (string)null);
                 });
 
             modelBuilder.Entity("CampusMarket.Models.Review", b =>
@@ -141,7 +141,7 @@ namespace CampusMarket.Data.Migrations
 
                     b.HasIndex("ListingId");
 
-                    b.ToTable("Reviews");
+                    b.ToTable("Reviews", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
