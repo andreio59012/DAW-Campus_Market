@@ -19,7 +19,6 @@
 
   <ItemGroup>
     <Folder Include="Views\Reservations\" />
-    <Folder Include="Views\Reviews\" />
   </ItemGroup>
 
 </Project>
