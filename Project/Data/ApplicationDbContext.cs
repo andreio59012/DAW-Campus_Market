@@ -10,5 +10,6 @@ namespace CampusMarket.Data
         public DbSet<Listing> Listings { get; set; }
         public DbSet<Review> Reviews { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<RoleRequest> RoleRequests { get; set; }
     }
 }
