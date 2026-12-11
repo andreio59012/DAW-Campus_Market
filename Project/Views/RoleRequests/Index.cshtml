@@ -5,33 +5,35 @@
 
 @if (ViewBag.Message != null)
 {
-    <h2 class="alert alert-success p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+    <h2 class="alert @(ViewBag.MessageType ?? "alert-success") p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
 }
 
-<div class="d-flex justify-content-center gap-2">
-    <form method="post" asp-controller="RoleRequests" asp-action="New">
-        <button class="btn btn-success" type="submit">Trimite o cerere nouă</button>
-    </form>
-</div>
-<br/>
+@if (ViewBag.UserIsNonSeller)
+{
+    <div class="d-flex justify-content-center gap-2">
+        <form method="post" asp-controller="RoleRequests" asp-action="New">
+            <button class="btn btn-success" type="submit">Trimite o cerere nouă</button>
+        </form>
+    </div>
+    <br/>
+}
 
 @foreach (CampusMarket.Models.RoleRequest roleRequest in ViewBag.RoleRequests)
 {
-    @if (roleRequest.Status != RoleRequestStatus.Pending)
-        continue;
-
     <div class="card">
         <div class="card-body">
-            <h3 class="card-title alert-success py-3 px-3 rounded-2">(Username aici)</h3>
+            <h3 class="card-title alert-success py-3 px-3 rounded-2">@roleRequest.User?.UserName</h3>
             <div class="d-flex justify-content-between flex-column mt-5">
                 <div class="card-text">Stare: @Html.DisplayFor(_ => roleRequest.Status)</div>
 
-                <form method="post" asp-controller="RoleRequests" asp-action="Approve" asp-route-id="@roleRequest.Id">
-                    <button class="btn btn-success" type="submit">Aprobă</button>
-                </form>
-                <form method="post" asp-controller="RoleRequests" asp-action="Reject" asp-route-id="@roleRequest.Id">
-                    <button class="btn btn-danger" type="submit">Respinge</button>
-                </form>
+                @if(ViewBag.UserIsAdmin) {
+                    <form method="post" asp-controller="RoleRequests" asp-action="Approve" asp-route-id="@roleRequest.Id">
+                        <button class="btn btn-success" type="submit">Aprobă</button>
+                    </form>
+                    <form method="post" asp-controller="RoleRequests" asp-action="Reject" asp-route-id="@roleRequest.Id">
+                        <button class="btn btn-danger" type="submit">Respinge</button>
+                    </form>
+                }
             </div>
         </div>
     </div>

@@ -30,12 +30,27 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Listings" asp-action="Index">Anunturi</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Categories" asp-action="Index">Categorii</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="RoleRequests" asp-action="Index">Cereri</a>
-                        </li>
+
+                        @*
+                            Poate transformam modelul de "RoleRequests" intr-un generic "Requests" ca sa il refolosim si pentru aprobari la Listings? 
+                            Daca da, atunci ar trebui sa fie valabil butonul si pentru selleri.
+                            Momentan nu este asa, deci este doar pentru useri (trimitere) si admin (cerere)
+                            - Andrei
+                        *@
+
+                        @if (User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="RoleRequests" asp-action="Index">Cereri</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Categories" asp-action="Index">Categorii</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

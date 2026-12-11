@@ -29,6 +29,7 @@ namespace CampusMarket.Models
         // DB
         [Key]
         public int Id { get; set; }
+        public string? UserId { get; set; }
 
         [Required(ErrorMessage = "Titlul este obligatoriu")]
         public string Title { get; set; } = string.Empty;
@@ -58,6 +59,7 @@ namespace CampusMarket.Models
         public int Stock { get; set; } = 1;
 
         // Virtual Getters
+        public virtual ApplicationUser? User { get; set; }
         public virtual Category? Category { get; set; } = null!;
         public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
         public virtual ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();

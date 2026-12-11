@@ -1,12 +1,9 @@
 ﻿@model Listing
 
-@{ ViewBag.Title = "Afișare anunț"; 
-
-}
+@{ ViewBag.Title = "Afișare anunț"; }
 
 <div class="d-flex justify-content-center gap-2">
     <a class="btn btn-outline-success" asp-controller="Listings" asp-action="Index">Afișare anunțuri</a>
-    <a class="btn btn-outline-success" asp-controller="Listings" asp-action="New">Adaugă anunț</a>
 </div>
 <br/>
 @* DETAILS ABOUT PRODUCT *@
@@ -38,12 +35,16 @@
             }
     </div>
     <hr/>
-    <div class="d-flex flex-row justify-content-between">
-        <a asp-controller="Listings" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Editează anunțul</a>
-        <form method="post" asp-controller="Listings" asp-action="Delete" asp-route-id="@Model.Id">
-            <button class="btn btn-danger" type="submit">Șterge anunțul</button>
-        </form>
-    </div>
+
+    @if (ViewBag.CanEditListing)
+    {
+        <div class="d-flex flex-row justify-content-between">
+            <a asp-controller="Listings" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Editează anunțul</a>
+            <form method="post" asp-controller="Listings" asp-action="Delete" asp-route-id="@Model.Id">
+                <button class="btn btn-danger" type="submit">Șterge anunțul</button>
+            </form>
+        </div>
+    }
 </div>
 <br/>
 <br/>
@@ -67,18 +68,23 @@
                     }
                     <p>@rev.Content</p>
                     <small>@rev.Date</small>
+                    <strong><i class="bi bi-person"> @rev.User?.UserName</i></strong>
                 </div>
                 <br>
-                <div class="d-flex gap-2">
-                    <div>
-                        <a class="btn btn-outline-primary" asp-controller="Reviews" asp-action="Edit" asp-route-id="@rev.Id"><i class="bi bi-pencil-square"></i> Editează</a>
+
+                @if (rev.UserId == ViewBag.UserId || ViewBag.UserIsAdmin)
+                {
+                    <div class="d-flex gap-2">
+                        <div>
+                            <a class="btn btn-outline-primary" asp-controller="Reviews" asp-action="Edit" asp-route-id="@rev.Id"><i class="bi bi-pencil-square"></i> Editează</a>
+                        </div>
+                        <div>
+                            <form method="post" asp-controller="Reviews" asp-action="Delete" asp-route-id="@rev.Id">
+                                <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Șterge</button>
+                            </form>
+                        </div>
                     </div>
-                    <div>
-                        <form method="post" asp-controller="Reviews" asp-action="Delete" asp-route-id="@rev.Id">
-                            <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> Șterge</button>
-                        </form>
-                    </div>
-                </div>
+                }
                 <br/>
             </div>
             <div class="col-md-2"></div>
@@ -86,38 +92,41 @@
     </div>
 }
 
-@* ADD REVIEW *@
-<div class="container">
-    <div class="row">
-        <div class="col-md-2"></div>
-        <div class="col-md-8">
-            <div class="card">
-                <div asp-validation-summary="All" class="text-danger mb-2"></div>
-                <form method="post" asp-controller="Listings" asp-action="Show">
-                    <div class="card-body">
-                        <input type="hidden" name="ListingId" value="@Model.Id"/>
-                        <label class="form-label">Acordă un rating (opțional)</label>
-                        <div class="d-flex align-items-center gap-3 rating-wrapper">
-                            <div class="star-rating">
-                                @for (int i = 5; i >= 1; i--)
-                                    {
-                                        <input type="radio" id="star-@i" name="Rating" value="@i" />
-                                        <label for="star-@i"><i class="bi bi-star-fill"></i></label> 
-                                    }
-                            </div>
-                               
-                            <button type="button" class="btn btn-danger btn-reset-rating">Șterge rating</button>
-                        </div>
+@if (ViewBag.CanLeaveReview)
+{
+    @* ADD REVIEW *@
+    <div class="container">
+        <div class="row">
+            <div class="col-md-2"></div>
+            <div class="col-md-8">
+                <div class="card">
+                    <div asp-validation-summary="All" class="text-danger mb-2"></div>
+                    <form method="post" asp-controller="Listings" asp-action="Show">
+                        <div class="card-body">
+                            <input type="hidden" name="ListingId" value="@Model.Id"/>
+                            <label class="form-label">Acordă un rating (opțional)</label>
+                            <div class="d-flex align-items-center gap-3 rating-wrapper">
+                                <div class="star-rating">
+                                    @for (int i = 5; i >= 1; i--)
+                                        {
+                                            <input type="radio" id="star-@i" name="Rating" value="@i" />
+                                            <label for="star-@i"><i class="bi bi-star-fill"></i></label> 
+                                        }
+                                    </div>
 
-                        <label>Conținutul recenziei (opțional)</label>
-                        <br/>
-                        <textarea class="form-control" name="Content"></textarea>
-                        <br/>
-                        <button class="btn btn-success" type="submit">Adaugă recenzia</button>
+                                    <button type="button" class="btn btn-danger btn-reset-rating">Șterge rating</button>
+                                </div>
+
+                                <label>Conținutul recenziei (opțional)</label>
+                                <br/>
+                                <textarea class="form-control" name="Content"></textarea>
+                                <br/>
+                                <button class="btn btn-success" type="submit">Adaugă recenzia</button>
+                            </div>
+                        </form>
                     </div>
-                </form>
+                </div>
+                <div class="col-md-2"></div>
             </div>
         </div>
-        <div class="col-md-2"></div>
-    </div>
-</div>
+}
