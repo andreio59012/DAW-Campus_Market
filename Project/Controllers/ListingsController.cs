@@ -42,7 +42,16 @@ namespace CampusMarket.Controllers
 				ViewBag.MessageType = TempData["messageType"];
 			}
 
-			SetAccessRights();
+            var userId = _userManager.GetUserId(User);
+            if (userId is not null)
+            {
+                ViewBag.FavoriteListingIds = await db.Favorites
+                                                    .Where(f => f.UserId == userId)
+                                                    .Select(f => f.ListingId)
+                                                    .ToHashSetAsync();
+            }
+
+            SetAccessRights();
 
             return View(listings);
 		}
@@ -50,7 +59,13 @@ namespace CampusMarket.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Show(int id)
 		{
-			Listing? ls = await db.Listings
+            if (TempData.ContainsKey("message"))
+            {
+                ViewBag.Message = TempData["message"];
+                ViewBag.MessageType = TempData["messageType"];
+            }
+
+            Listing? ls = await db.Listings
 								.Include(e => e.Category)
 								.Include(e => e.Reviews)
 								.FirstOrDefaultAsync(e => e.Id == id);
@@ -59,9 +74,10 @@ namespace CampusMarket.Controllers
 				return NotFound();
 
 			SetAccessRights();
+			ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
             ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
             ViewBag.CanLeaveReview = ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
-
+            ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
             return View(ls);
 		}
 
@@ -90,7 +106,8 @@ namespace CampusMarket.Controllers
 
 				if (ls is null) return NotFound();
 
-				ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
+                ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
+                ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
                 ViewBag.CanLeaveReview = ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
                 SetAccessRights();
 

@@ -93,6 +93,27 @@ namespace CampusMarket.Data.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("CampusMarket.Models.CartItem", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId", "ListingId");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("CartItems");
+                });
+
             modelBuilder.Entity("CampusMarket.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -108,6 +129,24 @@ namespace CampusMarket.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("CampusMarket.Models.Favorite", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "ListingId");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("Favorites");
                 });
 
             modelBuilder.Entity("CampusMarket.Models.Listing", b =>
@@ -388,6 +427,44 @@ namespace CampusMarket.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("CampusMarket.Models.CartItem", b =>
+                {
+                    b.HasOne("CampusMarket.Models.Listing", "Listing")
+                        .WithMany("CartItems")
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CampusMarket.Models.ApplicationUser", "User")
+                        .WithMany("CartItems")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("CampusMarket.Models.Favorite", b =>
+                {
+                    b.HasOne("CampusMarket.Models.Listing", "Listing")
+                        .WithMany("Favorites")
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("CampusMarket.Models.ApplicationUser", "User")
+                        .WithMany("Favorites")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("CampusMarket.Models.Listing", b =>
                 {
                     b.HasOne("CampusMarket.Models.Category", "Category")
@@ -501,6 +578,10 @@ namespace CampusMarket.Data.Migrations
 
             modelBuilder.Entity("CampusMarket.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("CartItems");
+
+                    b.Navigation("Favorites");
+
                     b.Navigation("Listings");
 
                     b.Navigation("Reservations");
@@ -517,6 +598,10 @@ namespace CampusMarket.Data.Migrations
 
             modelBuilder.Entity("CampusMarket.Models.Listing", b =>
                 {
+                    b.Navigation("CartItems");
+
+                    b.Navigation("Favorites");
+
                     b.Navigation("Reservations");
 
                     b.Navigation("Reviews");

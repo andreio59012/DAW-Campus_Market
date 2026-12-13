@@ -2,6 +2,7 @@
 
 @{
     ViewBag.Title = "Anunțuri";
+    var favoriteIds = ViewBag.FavoriteListingIds as HashSet<int> ?? new HashSet<int>();
 }
 
 <h2 class="text-center mt-5">Afișare anunț</h2>
@@ -21,7 +22,10 @@
 
 @foreach (var ls in Model)
 {
-    <div class="card">
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}#listing-{ls.Id}";
+    bool isFavorite = favoriteIds.Contains(ls.Id);
+
+    <div id="listing-@ls.Id" class="card">
         <div class="card-body">
             <h3 class="card-title alert-success py-3 px-3 rounded-2">@ls.Title</h3>
             @if (@ls.Image != "")
@@ -51,6 +55,38 @@
 
             <div class="d-flex justify-content-between flex-row mt-5">
                 <div><i class="bi bi-globe"></i> @ls.Category?.CategoryName</div>
+
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="btn btn-info"
+                       asp-area="Identity"
+                       asp-page="/Account/Login"
+                       asp-route-returnUrl="@returnUrl">
+                        <span class="bi bi-cart-fill fs-5"></span>
+                        <span>Adaugă în coș</span>
+                    </a>
+                    <a class="btn btn-light border"
+                       asp-area="Identity"
+                       asp-page="/Account/Login"
+                       asp-route-returnUrl="@returnUrl">
+                        <i class="bi bi-heart text-dark fs-5"></i>
+                    </a>
+                } else if (ls.UserId != ViewBag.UserId)
+                {
+                    <form method="post" asp-controller="CartItems" asp-action="Add" asp-route-listingId="@ls.Id">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button class="btn btn-info" type="submit">
+                            <span class="bi bi-cart-fill fs-5"></span>
+                            <span>Adaugă în coș</span>
+                        </button>
+                    </form>
+                    <form method="post" asp-controller="Favorites" asp-action="Toggle" asp-route-listingId="@ls.Id" class="m-0">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="btn btn-light border">
+                            <i class="bi btn-favorite @(isFavorite ? "bi-heart-fill text-danger" : "bi-heart text-dark") fs-5"></i>
+                        </button>
+                    </form>
+                }
                 <a class="btn btn-success" asp-controller="Listings" asp-action="Show" asp-route-id="@ls.Id">Afișare anunț</a>
             </div>
         </div>

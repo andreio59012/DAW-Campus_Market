@@ -1,0 +1,119 @@
+﻿@model IEnumerable<CartItem>
+
+@{
+    ViewBag.Title = "Coș";
+    var favoriteIds = ViewBag.FavoriteListingIds as HashSet<int> ?? new HashSet<int>();
+}
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert @(ViewBag.MessageType ?? "alert-success") p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+@if (!Model.Any())
+{
+    <h2 class="text-info">Momentan coșul tău este gol. Explorează mai multe anunțuri și adaugă produsele în coș</h2>
+    <br />
+    <a class="btn btn-primary" asp-controller="Listings" asp-action="Index">Vezi anunțuri</a>
+}
+else
+{
+    <div class="cart-header d-flex justify-content-between align-items-end">
+        <h2>Coșul tău</h2>
+        <span>Preț</span>
+    </div>
+
+    @foreach (var ci in Model)
+    {
+        var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+        bool isFavorite = favoriteIds.Contains(ci.ListingId);
+
+        if (ci.Listing is null) continue;
+
+        <hr />
+        <div class="card border-0">
+            <div class="card-body px-0 d-flex align-items-start gap-4">
+
+                <div class="flex-shrink-0">
+                    <a asp-controller="Listings" asp-action="Show" asp-route-id="@ci.ListingId">
+                        <img src="@ci.Listing.Image"
+                             alt="@ci.Listing.Title"
+                             class="rounded object-fit-contain"
+                             style="width: 140px; height: 140px;" />
+                    </a>
+                </div>
+
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">
+                        <a asp-controller="Listings" asp-action="Show" asp-route-id="@ci.ListingId"
+                           class="text-decoration-none text-dark fw-semibold">
+                            @ci.Listing.Title
+                        </a>
+                    </h5>
+
+                    @if (ci.Listing.Stock > 0)
+                    {
+                        <div class="text-success small fw-semibold mb-1">
+                            În stoc (@ci.Listing.Stock)
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-danger small fw-semibold mb-1">
+                            Stoc epuizat
+                        </div>
+                    }
+
+                    <div class="text-muted small mb-3">
+                        <span class="fw-semibold text-dark">Categorie:</span> @ci.Listing.Category?.CategoryName
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-inline-flex align-items-center border border-2 border-warning rounded-pill px-2 py-1 gap-3">
+                            <form asp-controller="CartItems" asp-action="Decrement" asp-route-listingId="@ci.ListingId" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm p-0 border-0 text-dark">
+                                    <i class="bi @(ci.Quantity == 1 ? "bi-trash" : "bi-dash-lg")"></i>
+                                </button>
+                            </form>
+
+                            <span class="fw-bold px-1">@ci.Quantity</span>
+
+                            <form asp-controller="CartItems" asp-action="Increment" asp-route-listingId="@ci.ListingId" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm p-0 border-0 text-dark">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="vr"></div>
+
+                        <form asp-controller="CartItems" asp-action="Delete" asp-route-listingId="@ci.ListingId" method="post" class="m-0">
+                            <button type="submit" class="btn btn-link btn-sm text-decoration-none p-0 text-danger">
+                                Șterge
+                            </button>
+                        </form>
+
+                        <div class="vr"></div>
+                        <form asp-controller="Favorites" asp-action="Toggle" asp-route-listingId="@ci.ListingId" method="post" class="m-0">
+                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                            <button class="bi @(isFavorite ? "bi-heart-fill text-danger" : "bi-heart text-dark")">
+                                <span>@(isFavorite ? "Elimină de la favorite" : "Adaugă la favorite")</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="text-end flex-shrink-0 ms-3">
+                    <div class="text-muted small">
+                        @ci.Listing.Price.ToString("0.00") Lei
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    <hr />
+    <div class="text-end fs-5">
+        Subtotal (@Model.Sum(ci => ci.Quantity) produse):
+        <strong>@Model.Sum(ci => (ci.Listing?.Price ?? 0) * ci.Quantity).ToString("0.00") Lei</strong>
+    </div>
+}

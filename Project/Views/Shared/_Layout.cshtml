@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CampusMarket.styles.css" asp-append-version="true" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
 <body>
     <header>
@@ -43,6 +43,19 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="RoleRequests" asp-action="Index">Cereri</a>
                             </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="CartItems" asp-action="Index">
+                                    <span class="bi bi-cart fs-5"></span>
+                                    <span>Coșul meu</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Favorites" asp-action="Index">
+                                    <span class="bi bi-heart fs-5"></span>
+                                    <span>Lista de favorite</span>
+                                </a>
+                            </li>
                         }
 
                         @if (User.IsInRole("Admin"))
@@ -57,6 +70,28 @@
             </div>
         </nav>
     </header>
+    <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080; margin-top: 60px;">
+        @if (TempData["toastMessage"] != null)
+        {
+            var toastType = TempData["toastType"]?.ToString() ?? "alert-success";
+            var bgClass = toastType == "alert-danger" ? "bg-danger text-white" : "bg-success text-white";
+            var iconClass = toastType == "alert-danger" ? "bi-exclamation-circle-fill" : "bi-check-circle-fill";
+
+            <div class="toast align-items-center @bgClass border-0 shadow"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 data-bs-delay="3000">
+                <div class="d-flex">
+                    <div class="toast-body d-flex align-items-center gap-2">
+                        <i class="bi @iconClass"></i>
+                        <span>@TempData["toastMessage"]</span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Închide"></button>
+                </div>
+            </div>
+        }
+    </div>
     <div class="container">
         <main role="main" class="pb-3">
             @RenderBody()
