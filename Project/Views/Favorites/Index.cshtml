@@ -1,0 +1,112 @@
+﻿@model IEnumerable<Favorite>
+
+@{
+    ViewBag.Title = "Favorite";
+}
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert @(ViewBag.MessageType ?? "alert-success") p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+@if (!Model.Any())
+{
+    <h2 class="text-info">Momentan lista ta de favorite este goală. Explorează mai multe anunțuri și adaugă produsele favorite în listă</h2>
+    <br />
+    <a class="btn btn-primary" asp-controller="Listings" asp-action="Index">Vezi anunțuri</a>
+}
+else
+{
+    <div class="cart-header d-flex justify-content-center align-items-end">
+        <h2>Lista ta de favorite</h2>
+    </div>
+
+    @foreach(var f in Model)
+    {
+        var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+        if (f.Listing is null) continue;
+
+        <hr />
+        <div class="card border-0">
+            <div class="card-body px-0 d-flex align-items-start justify-content-between gap-4">
+                <div class="details d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <a asp-controller="Listings" asp-action="Show" asp-route-id="@f.ListingId">
+                            <img src="@f.Listing.Image"
+                                 alt="@f.Listing.Title"
+                                 class="rounded object-fit-contain"
+                                 style="width: 140px; height: 140px;" />
+                        </a>
+                    </div>
+
+                    <div class="flex-grow-1">
+                        <h5 class="mb-1">
+                            <a asp-controller="Listings" asp-action="Show" asp-route-id="@f.ListingId"
+                               class="text-decoration-none text-dark fw-semibold">
+                                @f.Listing.Title
+                            </a>
+                        </h5>
+
+                        @if (f.Listing.Stock > 0)
+                        {
+                            <div class="text-success small fw-semibold mb-1">
+                                În stoc (@f.Listing.Stock)
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-danger small fw-semibold mb-1">
+                                Stoc epuizat
+                            </div>
+                        }
+                        @if (f.Listing.AverageRating.HasValue)
+                        {
+                            int percent = (int)Math.Round(f.Listing.AverageRating.Value / 5.0 * 100);
+                            string width = $"{percent}%"; // imi aparea warning
+
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <div class="stars-outer">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="bi bi-star-fill"></i>
+                                    }
+                                    <div class="stars-inner" style="width: @(width)">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <i class="bi bi-star-fill"></i>
+                                        }
+                                    </div>
+                                </div>
+                                <span class="fw-semibold">@f.Listing.AverageRating.Value.ToString("0.00")</span>
+                                <span class="text-muted">(@f.Listing.RatingsCount)</span>
+                            </div>
+                        }
+                        <div class="text-muted small mb-3">
+                            <span class="fw-semibold text-dark">Categorie:</span> @f.Listing.Category?.CategoryName
+                        </div>
+                    </div>
+                </div>
+                <div class="actions flex-column gap-3 align-items-end">
+                    <div class="text-muted small">
+                        @f.Listing.Price.ToString("0.00") Lei
+                    </div>
+
+                    <form method="post" asp-controller="CartItems" asp-action="Add" asp-route-listingId="@f.ListingId">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button class="btn btn-info" type="submit">
+                            <span class="bi bi-cart-fill fs-5"></span>
+                            @* <span>Adaugă în coș</span> *@
+                        </button>
+                    </form>
+
+                    <form asp-controller="Favorites" asp-action="Toggle" asp-route-listingId="@f.ListingId" method="post" class="m-0">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="btn btn-link btn-sm text-decoration-none p-0 text-danger">
+                            Șterge
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}

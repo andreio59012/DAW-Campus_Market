@@ -1,11 +1,27 @@
 ﻿@model Listing
 
-@{ ViewBag.Title = "Afișare anunț"; }
+@{ 
+    ViewBag.Title = "Afișare anunț"; 
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
 
 <div class="d-flex justify-content-center gap-2">
     <a class="btn btn-outline-success" asp-controller="Listings" asp-action="Index">Afișare anunțuri</a>
 </div>
 <br/>
+
+@* @if (TempData["message"] != null)
+{
+    <h2 class="alert @(TempData["messageType"] ?? "alert-success") p-3 rounded-3 text-center my-3">
+        @TempData["message"]
+    </h2>
+} *@
+
+@if (ViewBag.Message != null)
+{
+    <h2 class="alert @(ViewBag.MessageType ?? "alert-success") p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
 @* DETAILS ABOUT PRODUCT *@
 <div class="card">
     <div class="card-body">
@@ -44,6 +60,20 @@
                 <button class="btn btn-danger" type="submit">Șterge anunțul</button>
             </form>
         </div>
+    }
+    @if (ViewBag.CanAddToCart)
+    {
+        <form method="post" asp-controller="CartItems" asp-action="Add" asp-route-listingId="@Model.Id" class=" m-0">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button class="btn btn-info" type="submit">Adaugă în coș</button>
+        </form>
+        <form method="post" asp-controller="Favorites" asp-action="Toggle" asp-route-listingId="@Model.Id" class="m-0">
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <button type="submit" class="btn btn-light border">
+                <i class="bi @(ViewBag.IsFavorite ? "bi-heart-fill text-danger" : "bi-heart text-dark") fs-5"></i>
+            </button>
+        </form>
+
     }
 </div>
 <br/>

@@ -14,3 +14,9 @@ document.querySelectorAll('.btn-reset-rating').forEach(btn => {
         if (checked) checked.checked = false;
     });
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("#toastContainer .toast").forEach(el => {
+        bootstrap.Toast.getOrCreateInstance(el).show();
+    });
+});

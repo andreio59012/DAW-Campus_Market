@@ -84,3 +84,12 @@ body {
 .star-empty {
     color: #ddd;
 }
+
+.btn-favorite {
+    color: #212529;
+    transition: color 0.15s ease;
+}
+
+.btn-favorite:hover {
+    color: #dc3545;
+}
