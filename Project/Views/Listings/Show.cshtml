@@ -30,7 +30,7 @@
         {
             <img src="@Model.Image" alt="Imaginea produsului" style="width: 100%; height: 450px; object-fit: cover" />
         }
-        <div class="card-text">@Model.Description</div>
+        <div class="card-text">@Html.Raw(Model.Description)</div>
         <div class="card-subtitle">@Model.Price Lei</div>
         <div class="card-subtitle">În stoc: @Model.Stock</div>
         <div class="card-text">Stare produs: @Html.DisplayFor(_ => Model.ProductStatus)</div>

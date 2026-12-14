@@ -30,6 +30,10 @@ body {
   text-align: start;
 }
 
+.note-editor .dropdown-toggle::after {
+    display: none;
+}
+
 .star-rating {
     direction: rtl;
     display: inline-block;

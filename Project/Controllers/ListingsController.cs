@@ -1,5 +1,8 @@
 ﻿using CampusMarket.Data;
 using CampusMarket.Models;
+using Ganss.Xss;
+using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -164,8 +167,10 @@ namespace CampusMarket.Controllers
 				ls.Image = databaseFileName;
 			}
 
+            ls.Description = SanitizeDescription(ls.Description);
+            ModelState.Remove(nameof(ls.Description));
 
-			if (TryValidateModel(ls))
+            if (TryValidateModel(ls))
 			{
 				db.Listings.Add(ls);
 				await db.SaveChangesAsync();
@@ -257,8 +262,10 @@ namespace CampusMarket.Controllers
 				requestListing.Image = ls.Image;
 			}
 
+            requestListing.Description = SanitizeDescription(requestListing.Description);
+            ModelState.Remove(nameof(requestListing.Description));
 
-			if (TryValidateModel(requestListing))
+            if (TryValidateModel(requestListing))
 			{
 				ls.Title = requestListing.Title;
 				ls.Description = requestListing.Description;
@@ -313,7 +320,17 @@ namespace CampusMarket.Controllers
             ViewBag.ShowAddButton = User.IsInRole("Seller") || User.IsInRole("Admin");
         }
 
-		[NonAction]
+        private string SanitizeDescription(string? htmlDescription)
+        {
+            var sanitizer = new HtmlSanitizer();
+            var sanitized = sanitizer.Sanitize(htmlDescription ?? string.Empty);
+
+            var plainText = WebUtility.HtmlDecode(Regex.Replace(sanitized, "<.*?>", string.Empty));
+
+            return string.IsNullOrWhiteSpace(plainText) ? string.Empty : sanitized;
+        }
+
+        [NonAction]
 		public async Task<IEnumerable<SelectListItem>> GetAllCategories()
 		{
 			var selectList = new List<SelectListItem>();
