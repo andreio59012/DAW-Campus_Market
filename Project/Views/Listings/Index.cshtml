@@ -1,11 +1,11 @@
-﻿@model IEnumerable<Listing>
+﻿ @model IEnumerable<Listing>
 
 @{
     ViewBag.Title = "Anunțuri";
     var favoriteIds = ViewBag.FavoriteListingIds as HashSet<int> ?? new HashSet<int>();
 }
 
-<h2 class="text-center mt-5">Afișare anunț</h2>
+<h2 class="text-center mt-5">Afișare anunțuri</h2>
 <br/>
 
 @if (ViewBag.Message != null)
@@ -20,77 +20,158 @@
     </div>
 }
 
-@foreach (var ls in Model)
-{
-    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}#listing-{ls.Id}";
-    bool isFavorite = favoriteIds.Contains(ls.Id);
-
-    <div id="listing-@ls.Id" class="card">
-        <div class="card-body">
-            <h3 class="card-title alert-success py-3 px-3 rounded-2">@ls.Title</h3>
-            @if (@ls.Image != "")
-            {
-                <img src="@ls.Image" alt="Imaginea produsului" style="width: 100%; height: 450px; object-fit: cover"/>
-            }
-            @* <div class="card-text">@ls.Description</div> *@
-            <div class="card-subtitle">@ls.Price Lei</div>
-            <div class="card-subtitle">În stoc: @ls.Stock</div>
-            <div class="card-text">Stare produs: @Html.DisplayFor(_ => ls.ProductStatus)</div>
-
-            @if (ls.AverageRating.HasValue)
-            {
-                int percent = (int)Math.Round(ls.AverageRating.Value / 5.0 * 100);
-
-                <div class="d-inline-flex align-items-center gap-2">
-                    <div class="stars-outer">
-                        @for (int i = 1; i <= 5; i++) { <i class="bi bi-star-fill"></i> }
-                        <div class="stars-inner" style="width: @(percent)%">
-                            @for (int i = 1; i <= 5; i++) { <i class="bi bi-star-fill"></i> }
-                        </div>
-                    </div>
-                    <span class="fw-semibold">@ls.AverageRating.Value.ToString("0.00")</span>
-                    <span class="text-muted">(@ls.RatingsCount)</span>
-                </div> 
-            }
-
-            <div class="d-flex justify-content-between flex-row mt-5">
-                <div><i class="bi bi-globe"></i> @ls.Category?.CategoryName</div>
-
-                @if (User.Identity?.IsAuthenticated != true)
-                {
-                    <a class="btn btn-info"
-                       asp-area="Identity"
-                       asp-page="/Account/Login"
-                       asp-route-returnUrl="@returnUrl">
-                        <span class="bi bi-cart-fill fs-5"></span>
-                        <span>Adaugă în coș</span>
-                    </a>
-                    <a class="btn btn-light border"
-                       asp-area="Identity"
-                       asp-page="/Account/Login"
-                       asp-route-returnUrl="@returnUrl">
-                        <i class="bi bi-heart text-dark fs-5"></i>
-                    </a>
-                } else if (ls.UserId != ViewBag.UserId)
-                {
-                    <form method="post" asp-controller="CartItems" asp-action="Add" asp-route-listingId="@ls.Id">
-                        <input type="hidden" name="returnUrl" value="@returnUrl" />
-                        <button class="btn btn-info" type="submit">
-                            <span class="bi bi-cart-fill fs-5"></span>
-                            <span>Adaugă în coș</span>
-                        </button>
-                    </form>
-                    <form method="post" asp-controller="Favorites" asp-action="Toggle" asp-route-listingId="@ls.Id" class="m-0">
-                        <input type="hidden" name="returnUrl" value="@returnUrl" />
-                        <button type="submit" class="btn btn-light border">
-                            <i class="bi btn-favorite @(isFavorite ? "bi-heart-fill text-danger" : "bi-heart text-dark") fs-5"></i>
-                        </button>
-                    </form>
-                }
-                <a class="btn btn-success" asp-controller="Listings" asp-action="Show" asp-route-id="@ls.Id">Afișare anunț</a>
+<div class="row g-4">
+    @* Filter section *@
+    <aside class="col-12 col-lg-3">
+        <div class="card shadow-sm sticky-top" style="top: 25px;">
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-funnel"></i> [DEMO] Filtre
+            </div>
+            <div class="card-body text-muted small">
+                <p class="mb-0">...</p>
             </div>
         </div>
-    </div>
-    <br/>
-    <br/>
-}
+    </aside>
+
+    @* Listing section *@
+    <section class="col-12 col-lg-9">
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info">
+                Nu există anunțuri disponibile momentan.
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                @foreach (var ls in Model)
+                {
+                    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}#listing-{ls.Id}";
+                    bool isFavorite = favoriteIds.Contains(ls.Id);
+
+                    <div class="col">
+                        <div class="card h-100 shadow-sm">
+                            <div class="position-relative">
+                                <a asp-controller="Listings" asp-action="Show" asp-route-id="@ls.Id">
+                                    <img src="@ls.Image" alt="@ls.Title" class="card-img-top" style="height: 330px; object-fit: cover" />
+                                </a>
+
+                                @if (User.Identity?.IsAuthenticated != true)
+                                {
+                                    <a class="btn btn-light position-absolute top-0 end-0 m-2 btn-sm px-2 py-1"
+                                       asp-area="Identity"
+                                       asp-page="/Account/Login"
+                                       asp-route-returnUrl="@returnUrl">
+                                        <i class="bi bi-heart text-dark fs-6"></i>
+                                    </a>
+                                }
+                                else if (ls.UserId != ViewBag.UserId)
+                                {
+                                    <form method="post" asp-controller="Favorites" asp-action="Toggle" asp-route-listingId="@ls.Id" class="position-absolute top-0 end-0 m-2 btn-sm px-2 py-1">
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn btn-light" title="@(isFavorite ? "Elimină de la favorite" : "Adaugă la favorite")">
+                                            <i class="bi btn-favorite @(isFavorite ? "bi-heart-fill text-danger" : "bi-heart text-dark") fs-6"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+
+                            <div class="card-body d-flex flex-column gap-2">
+                                <h5 class="card-title fs-6 mb-1">
+                                    <a asp-controller="Listings"
+                                        asp-action="Show"
+                                        asp-route-id="@ls.Id"
+                                        class="text-decoration-none text-dark stretched-link-title">
+                                        @ls.Title
+                                    </a>
+                                </h5>
+
+                                <div class="d-flex flex-wrap justify-content-start align-items-center caption-top gap-2">
+                                    <span class="badge bg-light text-dark border align-self-start">@ls.Category?.CategoryName</span>
+                                    <span class="badge bg-light text-dark border">@Html.DisplayFor(_ => ls.ProductStatus)</span>
+                                </div>
+
+                                <small class="text-muted">@(ls.Stock > 0 ? "În stoc: " + @ls.Stock : "Indisponibil")</small>
+
+                                @if (ls.AverageRating.HasValue)
+                                {
+                                    int percent = (int)Math.Round(ls.AverageRating.Value / 5.0 * 100);
+
+                                    <div class="d-inline-flex align-items-center gap-2">
+                                        <div class="stars-outer">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                <i class="bi bi-star-fill"></i>
+                                            }
+                                            <div class="stars-inner" style="width: @(percent)%">
+                                                @for (int i = 1; i <= 5; i++)
+                                                {
+                                                    <i class="bi bi-star-fill"></i>
+                                                }
+                                            </div>
+                                        </div>
+                                        <span class="fw-semibold">@ls.AverageRating.Value.ToString("0.00")</span>
+                                        <span class="text-muted">(@ls.RatingsCount)</span>
+                                    </div>
+                                }
+
+                                <div class="mt-auto pt-2 d-flex flex-column gap-2">
+                                    <span class="fw-bold fs-5">@ls.Price.ToString("0.00") Lei</span>
+
+                                    @if (User.Identity?.IsAuthenticated != true)
+                                    {
+                                        <a class="btn btn-info btn-sm w-100 d-flex justify-content-center align-items-center gap-2"
+                                            asp-area="Identity"
+                                            asp-page="/Account/Login"
+                                            asp-route-returnUrl="@returnUrl">
+                                            <span class="bi bi-cart-fill fs-5"></span>
+                                            <span>Adaugă în coș</span>
+                                        </a>
+                                    }
+                                    else if (ls.UserId != ViewBag.UserId)
+                                    {
+                                        <form method="post" asp-controller="CartItems" asp-action="Add" asp-route-listingId="@ls.Id">
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button class="btn btn-info btn-sm w-100 d-flex justify-content-center align-items-center gap-2" type="submit">
+                                                <span class="bi bi-cart-fill fs-5"></span>
+                                                <span>Adaugă în coș</span>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (ViewBag.LastPage > 1)
+        {
+            <nav aria-label="Paginare anunțuri" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" href="@(ViewBag.PaginationBaseUrl)1" aria-label="Prima pagină">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+
+                    @for (int i = 1; i <= ViewBag.LastPage; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" href="@(ViewBag.PaginationBaseUrl)@i">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(ViewBag.CurrentPage == ViewBag.LastPage ? "disabled" : "")">
+                        <a class="page-link" href="@(ViewBag.PaginationBaseUrl)@ViewBag.LastPage" aria-label="Ultima pagină">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </section>
+</div>
+
+
+

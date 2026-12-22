@@ -33,11 +33,11 @@ namespace CampusMarket.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Index()
 		{
-			var listings = await db.Listings
-						  .Include(e => e.Category)
-						  .Include(e => e.Reviews)
-						  .OrderByDescending(e => e.CreatedAt)
-						  .ToListAsync();    
+			IQueryable<Listing> listings = db.Listings
+											 .Include(e => e.Category)
+											 .Include(e => e.Reviews)
+											 .OrderByDescending(e => e.CreatedAt)
+											 .ThenByDescending(e => e.Id); 
 
 			if (TempData.ContainsKey("message"))
 			{
@@ -54,9 +54,34 @@ namespace CampusMarket.Controllers
                                                     .ToHashSetAsync();
             }
 
+			int _perPage = 4;
+			int totalItems = await listings.CountAsync();
+			int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
+
+			if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
+			{
+				currentPage = 1;
+			}
+
+			if (lastPage > 0 && currentPage > lastPage)
+			{
+				currentPage = lastPage;
+			}
+
+			var offset = (currentPage - 1) * _perPage;
+
+			var paginatedListings = await listings.Skip(offset)
+												  .Take(_perPage)
+												  .ToListAsync();
+
+			ViewBag.LastPage = lastPage;
+			ViewBag.CurrentPage = currentPage;
+
+			ViewBag.PaginationBaseUrl = "/Listings/Index/?page=";
+
             SetAccessRights();
 
-            return View(listings);
+            return View(paginatedListings);
 		}
 
 		[HttpGet]
@@ -76,7 +101,39 @@ namespace CampusMarket.Controllers
 			if (ls is null)
 				return NotFound();
 
-			bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
+            int _perPage = 2;
+
+            IQueryable<Review> reviews = db.Reviews
+										   .Include(r => r.User)
+										   .Where(r => r.ListingId == id)
+										   .OrderByDescending(r => r.Date)
+										   .ThenByDescending(r => r.Id);
+
+            int totalItems = await reviews.CountAsync();
+            int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
+
+            if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
+            {
+                currentPage = 1;
+            }
+
+            if (lastPage > 0 && currentPage > lastPage)
+            {
+                currentPage = lastPage;
+            }
+
+            var offset = (currentPage - 1) * _perPage;
+
+            var paginatedReviews = await reviews.Skip(offset)
+                                                 .Take(_perPage)
+                                                 .ToListAsync();
+
+            ViewBag.LastPage = lastPage;
+            ViewBag.CurrentPage = currentPage;
+            ViewBag.PaginatedReviews = paginatedReviews;
+            ViewBag.PaginationBaseUrl = $"/Listings/Show/{id}?page=";
+
+            bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
 
 			SetAccessRights();
 			ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
@@ -111,11 +168,44 @@ namespace CampusMarket.Controllers
 
 				if (ls is null) return NotFound();
 
+                int _perPage = 2;
+
+                IQueryable<Review> reviews = db.Reviews
+                                               .Include(r => r.User)
+                                               .Where(r => r.ListingId == ls.Id)
+                                               .OrderByDescending(r => r.Date)
+                                               .ThenByDescending(r => r.Id);
+
+                int totalItems = await reviews.CountAsync();
+                int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
+
+                if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
+                {
+                    currentPage = 1;
+                }
+
+                if (lastPage > 0 && currentPage > lastPage)
+                {
+                    currentPage = lastPage;
+                }
+
+                var offset = (currentPage - 1) * _perPage;
+
+                var paginatedReviews= await reviews.Skip(offset)
+                                                     .Take(_perPage)
+                                                     .ToListAsync();
+
+                ViewBag.LastPage = lastPage;
+                ViewBag.CurrentPage = currentPage;
+				ViewBag.PaginatedReviews = paginatedReviews;
+                ViewBag.PaginationBaseUrl = $"/Listings/Show/{ls.Id}?page=";
+
                 bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
 
                 ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
                 ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
                 ViewBag.CanLeaveReview = !hasReview && ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
+                ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
                 SetAccessRights();
 
 				return View(ls);
