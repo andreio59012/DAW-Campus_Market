@@ -16,7 +16,7 @@
 @if (ViewBag.ShowAddButton)
 {
     <div class="d-flex justify-content-center gap-2">
-        <a class="btn btn-outline-success" asp-controller="Listings" asp-action="New">Adaugă anunț</a>
+        <a class="btn btn-outline-success mb-4" asp-controller="Listings" asp-action="New">Adaugă anunț</a>
     </div>
 }
 
@@ -53,7 +53,7 @@
                         <div class="card h-100 shadow-sm">
                             <div class="position-relative">
                                 <a asp-controller="Listings" asp-action="Show" asp-route-id="@ls.Id">
-                                    <img src="@ls.Image" alt="@ls.Title" class="card-img-top" style="height: 330px; object-fit: cover" />
+                                    <img src="@ls.Image" alt="@ls.Title" class="card-img-top" style="aspect-ratio: 1 / 1; object-fit: cover; mix-blend-mode: multiply;" />
                                 </a>
 
                                 @if (User.Identity?.IsAuthenticated != true)
