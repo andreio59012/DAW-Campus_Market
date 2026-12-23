@@ -33,17 +33,19 @@ else
 					case FreeformRequestType.Listing:
 						<a class="nav-link text-dark" asp-area="" asp-controller="Listings" asp-action="Show" asp-route-id="@request.Listing?.Id">
 							<h4 class="bi bi-clipboard me-1"> @request.Listing?.Title</h4>
-						<i>Cerere pentru publicare anunț</i>
-						<div class="card-text">
-							Status:
-							@if (request.Listing is not null) @Html.DisplayFor(_ => request.Listing.ListingStatus)
-						</div>
+							<small>@request.Listing?.ListingStatusChangeDate</small>
+							<i>Cerere pentru publicare anunț</i>
+							<div class="card-text">
+								Status:
+								@if (request.Listing is not null) @Html.DisplayFor(_ => request.Listing.ListingStatus)
+							</div>
 						</a>
 						break;
 
 					case FreeformRequestType.Role:
 						<h4 class="bi bi-person me-1"> @request.RoleRequest?.User?.UserName</h4>
 						<i>Cerere pentru rolul "Vânzător"</i>
+						<small>@request.RoleRequest?.StatusChangeDate</small>
 						<div class="card-text">
 							Status:
 							@if (request.RoleRequest is not null)

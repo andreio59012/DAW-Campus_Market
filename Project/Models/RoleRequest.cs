@@ -19,8 +19,9 @@ namespace CampusMarket.Models
         // DB
         [Key]
         public int Id { get; set; }
-        public string? UserId { get; set; } // TODO: Unique attribute?
+        public string? UserId { get; set; }
         public RoleRequestStatus Status { get; set; } = RoleRequestStatus.Pending;
+        public DateTime? StatusChangeDate { get; set; } = DateTime.UtcNow;
 
         // Virtual Getters
         public virtual ApplicationUser? User { get; set; }

@@ -177,6 +177,9 @@ namespace CampusMarket.Data.Migrations
                     b.Property<int>("ListingStatus")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ListingStatusChangeDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
@@ -279,6 +282,9 @@ namespace CampusMarket.Data.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("StatusChangeDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");

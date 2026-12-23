@@ -53,6 +53,7 @@ namespace CampusMarket.Models
         [Required(ErrorMessage = "Starea produsului este obligatorie")]
         public ProductStatus ProductStatus { get; set; }
         public ListingStatus ListingStatus { get; set; } = ListingStatus.Pending;
+        public DateTime? ListingStatusChangeDate { get; set; } = DateTime.UtcNow;
         public string? ListingAdminFeedback { get; set; }
         [Required(ErrorMessage = "Stocul este obligatoriu")]
         [Range(0,100000, ErrorMessage = "Stocul nu trebuie să fie negativ")]

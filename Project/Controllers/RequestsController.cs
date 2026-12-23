@@ -141,8 +141,9 @@ public class RequestsController : Controller
 		}
 
 		request.Status = RoleRequestStatus.Approved;
+        request.StatusChangeDate = DateTime.UtcNow;
 
-		await db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 		await _userManager.UpdateSecurityStampAsync(requestUser);
 
 		currentRoles = await _userManager.GetRolesAsync(requestUser);
@@ -170,8 +171,9 @@ public class RequestsController : Controller
 		}
 
 		request.Status = RoleRequestStatus.Rejected;
+        request.StatusChangeDate = DateTime.UtcNow;
 
-		await db.SaveChangesAsync();
+        await db.SaveChangesAsync();
 
 		TempData["message"] = "Cererea a fost respinsă";
 		TempData["messageType"] = "alert-success";

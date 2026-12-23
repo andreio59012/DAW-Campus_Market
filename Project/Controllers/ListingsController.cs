@@ -292,6 +292,7 @@ namespace CampusMarket.Controllers
 
 			ls.CategorySelection = await GetAllCategories();
 			ls.ListingStatus = ListingStatus.Pending;
+			ls.ListingStatusChangeDate = DateTime.UtcNow;
 			return View(ls);
 		}
 
@@ -387,8 +388,9 @@ namespace CampusMarket.Controllers
 				ls.ProductStatus = requestListing.ProductStatus;
 				ls.Image = requestListing.Image;
 				ls.ListingStatus = ListingStatus.Pending;
+                ls.ListingStatusChangeDate = DateTime.UtcNow;
 
-				await db.SaveChangesAsync();
+                await db.SaveChangesAsync();
 
 				if (isUpdated && !string.IsNullOrEmpty(oldImage))
 				{
@@ -445,8 +447,9 @@ namespace CampusMarket.Controllers
 
 			ls.ListingAdminFeedback = feedback;
 			ls.ListingStatus = approve ? ListingStatus.Approved : ListingStatus.Rejected;
+            ls.ListingStatusChangeDate = DateTime.UtcNow;
 
-			if (!ModelState.IsValid)
+            if (!ModelState.IsValid)
 				return View(ls);
 
 			await db.SaveChangesAsync();

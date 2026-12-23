@@ -48,6 +48,8 @@
 			<div class="card shadow-sm" id="listing-status">
 				<h3 class="card-header bg-white fw-semibold">Status</h3>
 				<div class="card-body">
+					<small>@Model.ListingStatusChangeDate</small>
+
 					@switch(Model.ListingStatus)
 					{
 						case ListingStatus.Approved:
