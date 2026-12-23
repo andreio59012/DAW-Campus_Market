@@ -36,6 +36,7 @@ namespace CampusMarket.Controllers
 			IQueryable<Listing> listings = db.Listings
 											 .Include(e => e.Category)
 											 .Include(e => e.Reviews)
+											 .Where(e => e.ListingStatus == ListingStatus.Approved)
 											 .OrderByDescending(e => e.CreatedAt)
 											 .ThenByDescending(e => e.Id); 
 
@@ -45,14 +46,14 @@ namespace CampusMarket.Controllers
 				ViewBag.MessageType = TempData["messageType"];
 			}
 
-            var userId = _userManager.GetUserId(User);
-            if (userId is not null)
-            {
-                ViewBag.FavoriteListingIds = await db.Favorites
-                                                    .Where(f => f.UserId == userId)
-                                                    .Select(f => f.ListingId)
-                                                    .ToHashSetAsync();
-            }
+			var userId = _userManager.GetUserId(User);
+			if (userId is not null)
+			{
+				ViewBag.FavoriteListingIds = await db.Favorites
+													.Where(f => f.UserId == userId)
+													.Select(f => f.ListingId)
+													.ToHashSetAsync();
+			}
 
 			int _perPage = 4;
 			int totalItems = await listings.CountAsync();
@@ -79,21 +80,21 @@ namespace CampusMarket.Controllers
 
 			ViewBag.PaginationBaseUrl = "/Listings/Index/?page=";
 
-            SetAccessRights();
+			SetAccessRights();
 
-            return View(paginatedListings);
+			return View(paginatedListings);
 		}
 
 		[HttpGet]
 		public async Task<IActionResult> Show(int id)
 		{
-            if (TempData.ContainsKey("message"))
-            {
-                ViewBag.Message = TempData["message"];
-                ViewBag.MessageType = TempData["messageType"];
-            }
+			if (TempData.ContainsKey("message"))
+			{
+				ViewBag.Message = TempData["message"];
+				ViewBag.MessageType = TempData["messageType"];
+			}
 
-            Listing? ls = await db.Listings
+			Listing? ls = await db.Listings
 								.Include(e => e.Category)
 								.Include(e => e.Reviews)
 								.FirstOrDefaultAsync(e => e.Id == id);
@@ -101,46 +102,55 @@ namespace CampusMarket.Controllers
 			if (ls is null)
 				return NotFound();
 
-            int _perPage = 2;
+			if (ls.ListingStatus != ListingStatus.Approved && _userManager.GetUserId(User) != ls.UserId && !User.IsInRole("Admin"))
+			{
+				TempData["message"] = "Nu aveți dreptul să vedeți acest anunț";
+				TempData["messageType"] = "alert-danger";
+				return RedirectToAction("Index");
+			}
 
-            IQueryable<Review> reviews = db.Reviews
+			int _perPage = 2;
+
+			IQueryable<Review> reviews = db.Reviews
 										   .Include(r => r.User)
 										   .Where(r => r.ListingId == id)
 										   .OrderByDescending(r => r.Date)
 										   .ThenByDescending(r => r.Id);
 
-            int totalItems = await reviews.CountAsync();
-            int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
+			int totalItems = await reviews.CountAsync();
+			int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
 
-            if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
-            {
-                currentPage = 1;
-            }
+			if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
+			{
+				currentPage = 1;
+			}
 
-            if (lastPage > 0 && currentPage > lastPage)
-            {
-                currentPage = lastPage;
-            }
+			if (lastPage > 0 && currentPage > lastPage)
+			{
+				currentPage = lastPage;
+			}
 
-            var offset = (currentPage - 1) * _perPage;
+			var offset = (currentPage - 1) * _perPage;
 
-            var paginatedReviews = await reviews.Skip(offset)
-                                                 .Take(_perPage)
-                                                 .ToListAsync();
+			var paginatedReviews = await reviews.Skip(offset)
+												 .Take(_perPage)
+												 .ToListAsync();
 
-            ViewBag.LastPage = lastPage;
-            ViewBag.CurrentPage = currentPage;
-            ViewBag.PaginatedReviews = paginatedReviews;
-            ViewBag.PaginationBaseUrl = $"/Listings/Show/{id}?page=";
+			ViewBag.LastPage = lastPage;
+			ViewBag.CurrentPage = currentPage;
+			ViewBag.PaginatedReviews = paginatedReviews;
+			ViewBag.PaginationBaseUrl = $"/Listings/Show/{id}?page=";
 
-            bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
+			bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
 
 			SetAccessRights();
 			ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
-            ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
-            ViewBag.CanLeaveReview = !hasReview && ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
-            ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
-            return View(ls);
+			ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
+			ViewBag.CanLeaveReview = !hasReview && ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
+			ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
+			ViewBag.CanSeeStatus = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
+			ViewBag.CanEditStatus = User.IsInRole("Admin") && ls.ListingStatus == ListingStatus.Pending;
+			return View(ls);
 		}
 
 		[HttpPost] 
@@ -168,45 +178,52 @@ namespace CampusMarket.Controllers
 
 				if (ls is null) return NotFound();
 
-                int _perPage = 2;
+				if (ls.ListingStatus != ListingStatus.Approved && _userManager.GetUserId(User) != ls.UserId && !User.IsInRole("Admin"))
+				{
+					TempData["message"] = "Nu aveți dreptul să vedeți acest anunț";
+					TempData["messageType"] = "alert-danger";
+					return RedirectToAction("Index");
+				}
 
-                IQueryable<Review> reviews = db.Reviews
-                                               .Include(r => r.User)
-                                               .Where(r => r.ListingId == ls.Id)
-                                               .OrderByDescending(r => r.Date)
-                                               .ThenByDescending(r => r.Id);
+				int _perPage = 2;
 
-                int totalItems = await reviews.CountAsync();
-                int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
+				IQueryable<Review> reviews = db.Reviews
+											   .Include(r => r.User)
+											   .Where(r => r.ListingId == ls.Id)
+											   .OrderByDescending(r => r.Date)
+											   .ThenByDescending(r => r.Id);
 
-                if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
-                {
-                    currentPage = 1;
-                }
+				int totalItems = await reviews.CountAsync();
+				int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
 
-                if (lastPage > 0 && currentPage > lastPage)
-                {
-                    currentPage = lastPage;
-                }
+				if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
+				{
+					currentPage = 1;
+				}
 
-                var offset = (currentPage - 1) * _perPage;
+				if (lastPage > 0 && currentPage > lastPage)
+				{
+					currentPage = lastPage;
+				}
 
-                var paginatedReviews= await reviews.Skip(offset)
-                                                     .Take(_perPage)
-                                                     .ToListAsync();
+				var offset = (currentPage - 1) * _perPage;
 
-                ViewBag.LastPage = lastPage;
-                ViewBag.CurrentPage = currentPage;
+				var paginatedReviews= await reviews.Skip(offset)
+													 .Take(_perPage)
+													 .ToListAsync();
+
+				ViewBag.LastPage = lastPage;
+				ViewBag.CurrentPage = currentPage;
 				ViewBag.PaginatedReviews = paginatedReviews;
-                ViewBag.PaginationBaseUrl = $"/Listings/Show/{ls.Id}?page=";
+				ViewBag.PaginationBaseUrl = $"/Listings/Show/{ls.Id}?page=";
 
-                bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
+				bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
 
-                ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
-                ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
-                ViewBag.CanLeaveReview = !hasReview && ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
-                ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
-                SetAccessRights();
+				ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
+				ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
+				ViewBag.CanLeaveReview = !hasReview && ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
+				ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
+				SetAccessRights();
 
 				return View(ls);
 			}
@@ -261,19 +278,20 @@ namespace CampusMarket.Controllers
 				ls.Image = databaseFileName;
 			}
 
-            ls.Description = SanitizeDescription(ls.Description);
-            ModelState.Remove(nameof(ls.Description));
+			ls.Description = SanitizeDescription(ls.Description);
+			ModelState.Remove(nameof(ls.Description));
 
-            if (TryValidateModel(ls))
+			if (TryValidateModel(ls))
 			{
 				db.Listings.Add(ls);
 				await db.SaveChangesAsync();
-				TempData["message"] = "Anunțul " + ls.Title + " a fost adăugat";
+				TempData["message"] = "Anunțul " + ls.Title + " a fost adăugat. Va necesita aprobare de la Administrator.";
 				TempData["messageType"] = "alert-success";
-				return RedirectToAction("Index", "Listings");
+				return RedirectToAction("Show", "Listings", new { id = ls.Id });
 			}
 
 			ls.CategorySelection = await GetAllCategories();
+			ls.ListingStatus = ListingStatus.Pending;
 			return View(ls);
 		}
 
@@ -356,10 +374,10 @@ namespace CampusMarket.Controllers
 				requestListing.Image = ls.Image;
 			}
 
-            requestListing.Description = SanitizeDescription(requestListing.Description);
-            ModelState.Remove(nameof(requestListing.Description));
+			requestListing.Description = SanitizeDescription(requestListing.Description);
+			ModelState.Remove(nameof(requestListing.Description));
 
-            if (TryValidateModel(requestListing))
+			if (TryValidateModel(requestListing))
 			{
 				ls.Title = requestListing.Title;
 				ls.Description = requestListing.Description;
@@ -368,6 +386,8 @@ namespace CampusMarket.Controllers
 				ls.CategoryId = requestListing.CategoryId;
 				ls.ProductStatus = requestListing.ProductStatus;
 				ls.Image = requestListing.Image;
+				ls.ListingStatus = ListingStatus.Pending;
+
 				await db.SaveChangesAsync();
 
 				if (isUpdated && !string.IsNullOrEmpty(oldImage))
@@ -376,9 +396,9 @@ namespace CampusMarket.Controllers
 					if (System.IO.File.Exists(oldImagePath)) System.IO.File.Delete(oldImagePath);
 				}
 
-				TempData["message"] = "Anunțul " + ls.Title + " a fost modificat";
+				TempData["message"] = "Anunțul " + ls.Title + " a fost modificat. Va necesita aprobare de la Administrator.";
 				TempData["messageType"] = "alert-success";
-				return RedirectToAction("Index", "Listings");
+				return RedirectToAction("Show", "Listings", new { id = id});
 			}
 
 			requestListing.CategorySelection = await GetAllCategories();
@@ -406,25 +426,56 @@ namespace CampusMarket.Controllers
 			return RedirectToAction("Index");
 		}
 
+		[HttpPost]
+		public async Task<IActionResult> UpdateStatus(int listingId, string feedback, string submitButton)
+		{
+			Listing? ls = await db.Listings.FindAsync(listingId);
+
+			if (ls is null)
+				return NotFound();
+
+			if (!User.IsInRole("Admin"))
+			{
+				TempData["message"] = "Nu aveți dreptul să faceți astfel de modificări asupra unui anunț";
+				TempData["messageType"] = "alert-danger";
+				return RedirectToAction("Index");
+			}
+
+			bool approve = submitButton == "Approve";
+
+			ls.ListingAdminFeedback = feedback;
+			ls.ListingStatus = approve ? ListingStatus.Approved : ListingStatus.Rejected;
+
+			if (!ModelState.IsValid)
+				return View(ls);
+
+			await db.SaveChangesAsync();
+
+			TempData["message"] = approve ? "Anunțul a fost aprobat cu succes" : "Anunțul a fost respins cu succes";
+			TempData["messageType"] = "alert-success";
+
+			return RedirectToAction("Show", "Listings", new {id = listingId });
+		}
+
 		private void SetAccessRights()
 		{
 			ViewBag.UserId = _userManager.GetUserId(User);
 			ViewBag.UserIsAdmin = User.IsInRole("Admin");
 			ViewBag.UserIsSeller = User.IsInRole("Seller");
-            ViewBag.ShowAddButton = User.IsInRole("Seller") || User.IsInRole("Admin");
-        }
+			ViewBag.ShowAddButton = User.IsInRole("Seller") || User.IsInRole("Admin");
+		}
 
-        private string SanitizeDescription(string? htmlDescription)
-        {
-            var sanitizer = new HtmlSanitizer();
-            var sanitized = sanitizer.Sanitize(htmlDescription ?? string.Empty);
+		private string SanitizeDescription(string? htmlDescription)
+		{
+			var sanitizer = new HtmlSanitizer();
+			var sanitized = sanitizer.Sanitize(htmlDescription ?? string.Empty);
 
-            var plainText = WebUtility.HtmlDecode(Regex.Replace(sanitized, "<.*?>", string.Empty));
+			var plainText = WebUtility.HtmlDecode(Regex.Replace(sanitized, "<.*?>", string.Empty));
 
-            return string.IsNullOrWhiteSpace(plainText) ? string.Empty : sanitized;
-        }
+			return string.IsNullOrWhiteSpace(plainText) ? string.Empty : sanitized;
+		}
 
-        [NonAction]
+		[NonAction]
 		public async Task<IEnumerable<SelectListItem>> GetAllCategories()
 		{
 			var selectList = new List<SelectListItem>();

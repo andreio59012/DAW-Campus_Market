@@ -1,0 +1,94 @@
+﻿@{ ViewBag.Title = "Cereri"; }
+
+<h2 class="text-center">Afișare cereri</h2>
+<br/>
+
+@if (ViewBag.Message != null)
+{
+	<h2 class="alert @(ViewBag.MessageType ?? "alert-success") p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+@if (ViewBag.UserIsNonSeller)
+{
+	<div class="d-flex justify-content-center gap-2">
+		<form method="post" asp-controller="Requests" asp-action="RoleNew">
+			<button class="btn btn-success" type="submit">Trimite o cerere nouă pentru rolul "Vânzător"</button>
+		</form>
+	</div>
+	<br/>
+}
+
+@if (ViewBag.Empty)
+{
+	<p class="text-muted mb-0">Momentan nu există cereri.</p>
+}
+else
+{
+	@foreach (CampusMarket.Models.FreeformRequest request in ViewBag.Requests)
+	{
+		<div class="card">
+			<div class="card-body">
+				@switch (request.Type)
+				{
+					case FreeformRequestType.Listing:
+						<a class="nav-link text-dark" asp-area="" asp-controller="Listings" asp-action="Show" asp-route-id="@request.Listing?.Id">
+							<h4 class="bi bi-clipboard me-1"> @request.Listing?.Title</h4>
+						<i>Cerere pentru publicare anunț</i>
+						<div class="card-text">
+							Status:
+							@if (request.Listing is not null) @Html.DisplayFor(_ => request.Listing.ListingStatus)
+						</div>
+						</a>
+						break;
+
+					case FreeformRequestType.Role:
+						<h4 class="bi bi-person me-1"> @request.RoleRequest?.User?.UserName</h4>
+						<i>Cerere pentru rolul "Vânzător"</i>
+						<div class="card-text">
+							Status:
+							@if (request.RoleRequest is not null)
+								@Html.DisplayFor(_ => request.RoleRequest.Status)
+							</div>
+							@if (ViewBag.UserIsAdmin)
+						{
+							<div class="d-flex gap-2 mt-2">
+								<form method="post" asp-controller="Requests" asp-action="RoleApprove" asp-route-id="@request.RoleRequest?.Id">
+									<button class="btn btn-success" type="submit">Aprobă</button>
+								</form>
+								<form method="post" asp-controller="Requests" asp-action="RoleReject" asp-route-id="@request.RoleRequest?.Id">
+									<button class="btn btn-danger" type="submit">Respinge</button>
+								</form>
+							</div>
+						}
+						break;
+				}
+			</div>
+		</div>
+		<br />
+	}
+}
+
+@if (ViewBag.LastPage > 1)
+{
+	<nav aria-label="Paginare cereri" class="mt-4">
+		<ul class="pagination justify-content-center">
+			<li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+				<a class="page-link" href="@(ViewBag.PaginationBaseUrl)1" aria-label="Prima pagină">
+					<span aria-hidden="true">&laquo;</span>
+				</a>
+			</li>
+
+			@for (int i = 1; i <= ViewBag.LastPage; i++)
+			{
+				<li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+					<a class="page-link" href="@(ViewBag.PaginationBaseUrl)@i">@i</a>
+				</li>
+			}
+			<li class="page-item @(ViewBag.CurrentPage == ViewBag.LastPage ? "disabled" : "")">
+				<a class="page-link" href="@(ViewBag.PaginationBaseUrl)@ViewBag.LastPage" aria-label="Ultima pagină">
+					<span aria-hidden="true">&raquo;</span>
+				</a>
+			</li>
+		</ul>
+	</nav>
+}

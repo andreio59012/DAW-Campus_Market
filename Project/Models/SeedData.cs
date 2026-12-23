@@ -196,7 +196,7 @@ public static class SeedData
                     Price = 30.0M,
                     CategoryId = 2,
                     ProductStatus = ProductStatus.LikeNew,
-                    ListingStatus = ListingStatus.Approved,
+                    ListingStatus = ListingStatus.Pending,
                     Stock = 1,
                     Image = "/images/79593234-298c-49b9-a8c9-9b92fc3b80a1.jpg"
                 },
@@ -209,7 +209,7 @@ public static class SeedData
                     Price = 300.0M,
                     CategoryId = 3,
                     ProductStatus = ProductStatus.Used,
-                    ListingStatus = ListingStatus.Approved,
+                    ListingStatus = ListingStatus.Pending,
                     Stock = 2,
                     Image = "/images/92f6349e-ddd2-4e0a-b2aa-ed323d9e26cd.jpeg"
                 }

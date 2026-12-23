@@ -24,27 +24,30 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Listings" asp-action="Index">
+                                <span class="bi bi-clipboard fs-5"></span>
+                                <span>Anunțuri</span>
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Listings" asp-action="Index">Anunturi</a>
-                        </li>
-
-                        @*
-                            Poate transformam modelul de "RoleRequests" intr-un generic "Requests" ca sa il refolosim si pentru aprobari la Listings? 
-                            Daca da, atunci ar trebui sa fie valabil butonul si pentru selleri.
-                            Momentan nu este asa, deci este doar pentru useri (trimitere) si admin (cerere)
-                            - Andrei
-                        *@
 
                         @if (User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="RoleRequests" asp-action="Index">Cereri</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Requests" asp-action="Index">
+                                    <span class="bi bi-receipt fs-5"></span>
+                                    <span>Cereri</span>
+                                </a>
                             </li>
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Categories" asp-action="Index">
+                                        <span class="bi bi-card-list fs-5"></span>
+                                        <span>Categorii</span>
+                                    </a>
+                                </li>
+                            }
 
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="CartItems" asp-action="Index">
@@ -57,13 +60,6 @@
                                     <span class="bi bi-heart fs-5"></span>
                                     <span>Lista de favorite</span>
                                 </a>
-                            </li>
-                        }
-
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Categories" asp-action="Index">Categorii</a>
                             </li>
                         }
                     </ul>
