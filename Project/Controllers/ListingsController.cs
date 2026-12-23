@@ -144,8 +144,8 @@ namespace CampusMarket.Controllers
 			bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
 
 			SetAccessRights();
-			ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
-			ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
+			ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User) && ls.ListingStatus == ListingStatus.Approved;
+            ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
 			ViewBag.CanLeaveReview = !hasReview && ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
 			ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
 			ViewBag.CanSeeStatus = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");

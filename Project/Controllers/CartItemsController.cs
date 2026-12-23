@@ -66,6 +66,13 @@ namespace CampusMarket.Controllers
                 return RedirectBack();
             }
 
+            if (ls.ListingStatus != ListingStatus.Approved)
+            {
+                TempData["toastMessage"] = "Nu poți adăuga un produs neaprobat în coș.";
+                TempData["toastType"] = "alert-danger";
+                return RedirectBack();
+            }
+
             if (ls.Stock <= 0)
             {
                 TempData["toastMessage"] = "Produsul nu mai este disponibil.";
@@ -112,6 +119,13 @@ namespace CampusMarket.Controllers
 
             if (ci is null || ci.Listing is null) return NotFound();
 
+            if (ci.Listing.ListingStatus != ListingStatus.Approved)
+            {
+                TempData["toastMessage"] = "Nu poți avea un produs neaprobat în coș.";
+                TempData["toastType"] = "alert-danger";
+                return RedirectToAction("Index");
+            }
+
             if (ci.Quantity + 1 > ci.Listing.Stock)
             {
                 TempData["toastMessage"] = $"Este depășit stocul de {ci.Listing.Stock} {(ci.Listing.Stock == 1 ? "bucată" : "bucăți")}.";
@@ -133,6 +147,13 @@ namespace CampusMarket.Controllers
                                     .FirstOrDefaultAsync(c => c.UserId == userId && c.ListingId == listingId);
 
             if (ci is null || ci.Listing is null) return NotFound();
+
+            if (ci.Listing.ListingStatus != ListingStatus.Approved)
+            {
+                TempData["toastMessage"] = "Nu poți avea un produs neaprobat în coș.";
+                TempData["toastType"] = "alert-danger";
+                return RedirectToAction("Index");
+            }
 
             if (ci.Quantity - 1 <= 0)
             {

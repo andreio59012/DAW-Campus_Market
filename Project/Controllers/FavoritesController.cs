@@ -60,7 +60,7 @@ namespace CampusMarket.Controllers
             var userId = _userManager.GetUserId(User);
 
             var ls = await db.Listings.FindAsync(listingId);
-            if (ls is null) return NotFound();
+            if (ls is null || ls.ListingStatus != ListingStatus.Approved) return NotFound();
 
             var f = await db.Favorites
                             .FirstOrDefaultAsync(ff => ff.UserId == userId && ff.ListingId == listingId);
