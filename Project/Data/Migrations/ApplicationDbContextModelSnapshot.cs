@@ -216,28 +216,60 @@ namespace CampusMarket.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("Date")
+                    b.Property<DateTime>("CompletedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("ListingId")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReservationStatus")
                         .HasColumnType("int");
 
-                    b.Property<double>("Price")
-                        .HasColumnType("float");
-
-                    b.Property<int>("ReservationState")
-                        .HasColumnType("int");
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("UserId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reservations");
+                });
+
+            modelBuilder.Entity("CampusMarket.Models.ReservationItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ListingTitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReservationId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ListingId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("ReservationId");
 
-                    b.ToTable("Reservations");
+                    b.ToTable("ReservationItems");
                 });
 
             modelBuilder.Entity("CampusMarket.Models.Review", b =>
@@ -490,19 +522,31 @@ namespace CampusMarket.Data.Migrations
 
             modelBuilder.Entity("CampusMarket.Models.Reservation", b =>
                 {
-                    b.HasOne("CampusMarket.Models.Listing", "Listing")
+                    b.HasOne("CampusMarket.Models.ApplicationUser", "User")
                         .WithMany("Reservations")
-                        .HasForeignKey("ListingId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("CampusMarket.Models.ApplicationUser", "User")
-                        .WithMany("Reservations")
-                        .HasForeignKey("UserId");
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("CampusMarket.Models.ReservationItem", b =>
+                {
+                    b.HasOne("CampusMarket.Models.Listing", "Listing")
+                        .WithMany("ReservationItems")
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("CampusMarket.Models.Reservation", "Reservation")
+                        .WithMany("Items")
+                        .HasForeignKey("ReservationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Listing");
 
-                    b.Navigation("User");
+                    b.Navigation("Reservation");
                 });
 
             modelBuilder.Entity("CampusMarket.Models.Review", b =>
@@ -608,9 +652,14 @@ namespace CampusMarket.Data.Migrations
 
                     b.Navigation("Favorites");
 
-                    b.Navigation("Reservations");
+                    b.Navigation("ReservationItems");
 
                     b.Navigation("Reviews");
+                });
+
+            modelBuilder.Entity("CampusMarket.Models.Reservation", b =>
+                {
+                    b.Navigation("Items");
                 });
 #pragma warning restore 612, 618
         }

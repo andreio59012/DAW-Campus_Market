@@ -12,6 +12,7 @@ namespace CampusMarket.Data
         public DbSet<Listing> Listings { get; set; }
         public DbSet<Review> Reviews { get; set; }
         public DbSet<Reservation> Reservations { get; set; }
+        public DbSet<ReservationItem> ReservationItems { get; set; }
         public DbSet<RoleRequest> RoleRequests { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<Favorite> Favorites { get; set; }
@@ -33,6 +34,7 @@ namespace CampusMarket.Data
                 .WithMany(u => u.CartItems)
                 .HasForeignKey(ci => ci.UserId);
 
+
             modelBuilder.Entity<Favorite>()
                 .HasKey(f => new { f.UserId, f.ListingId });
 
@@ -45,6 +47,23 @@ namespace CampusMarket.Data
                 .HasOne(f => f.User)
                 .WithMany(u => u.Favorites)
                 .HasForeignKey(f => f.UserId);
+
+
+            modelBuilder.Entity<Reservation>()
+                .HasOne(r => r.User)
+                .WithMany(u => u.Reservations)
+                .HasForeignKey(r => r.UserId);
+
+            modelBuilder.Entity<ReservationItem>()
+                .HasOne(ri => ri.Reservation)
+                .WithMany(r => r.Items)
+                .HasForeignKey(ri => ri.ReservationId);
+
+            modelBuilder.Entity<ReservationItem>()
+                .HasOne(ri => ri.Listing)
+                .WithMany(ls => ls.ReservationItems)
+                .HasForeignKey(ri => ri.ListingId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

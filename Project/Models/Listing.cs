@@ -63,7 +63,7 @@ namespace CampusMarket.Models
         public virtual ApplicationUser? User { get; set; }
         public virtual Category? Category { get; set; } = null!;
         public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
-        public virtual ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+        public virtual ICollection<ReservationItem> ReservationItems { get; set; } = new List<ReservationItem>();
         public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
         public virtual ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
 
