@@ -88,6 +88,8 @@ namespace CampusMarket.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Show(int id)
 		{
+			var userId = _userManager.GetUserId(User);
+
 			if (TempData.ContainsKey("message"))
 			{
 				ViewBag.Message = TempData["message"];
@@ -102,13 +104,14 @@ namespace CampusMarket.Controllers
 			if (ls is null)
 				return NotFound();
 
-			if (ls.ListingStatus != ListingStatus.Approved && _userManager.GetUserId(User) != ls.UserId && !User.IsInRole("Admin"))
+			if (ls.ListingStatus != ListingStatus.Approved && userId != ls.UserId && !User.IsInRole("Admin"))
 			{
 				TempData["message"] = "Nu aveți dreptul să vedeți acest anunț";
 				TempData["messageType"] = "alert-danger";
 				return RedirectToAction("Index");
 			}
 
+			// pagination
 			int _perPage = 2;
 
 			IQueryable<Review> reviews = db.Reviews
@@ -121,17 +124,12 @@ namespace CampusMarket.Controllers
 			int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
 
 			if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
-			{
 				currentPage = 1;
-			}
 
 			if (lastPage > 0 && currentPage > lastPage)
-			{
 				currentPage = lastPage;
-			}
 
 			var offset = (currentPage - 1) * _perPage;
-
 			var paginatedReviews = await reviews.Skip(offset)
 												 .Take(_perPage)
 												 .ToListAsync();
@@ -141,14 +139,15 @@ namespace CampusMarket.Controllers
 			ViewBag.PaginatedReviews = paginatedReviews;
 			ViewBag.PaginationBaseUrl = $"/Listings/Show/{id}?page=";
 
-			bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
-
+			// other viewbag stuff
+			bool hasReview = userId != null && (ls.Reviews?.Any(r => r.UserId == userId) ?? false);
 			SetAccessRights();
-			ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User) && ls.ListingStatus == ListingStatus.Approved;
-            ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
-			ViewBag.CanLeaveReview = !hasReview && ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
-			ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
-			ViewBag.CanSeeStatus = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
+
+			ViewBag.CanAddToCart = ls.UserId != userId && ls.ListingStatus == ListingStatus.Approved;
+			ViewBag.CanEditListing = ls.UserId == userId || User.IsInRole("Admin");
+			ViewBag.CanLeaveReview = !hasReview && ls.UserId != userId && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
+			ViewBag.IsFavorite = userId != null && await db.Favorites.AnyAsync(f => f.UserId == userId && f.ListingId == ls.Id);
+			ViewBag.CanSeeStatus = ls.UserId == userId || User.IsInRole("Admin");
 			ViewBag.CanEditStatus = User.IsInRole("Admin") && ls.ListingStatus == ListingStatus.Pending;
 			return View(ls);
 		}
@@ -162,71 +161,52 @@ namespace CampusMarket.Controllers
 			if (rev.Rating is null && string.IsNullOrWhiteSpace(rev.Content))
 				ModelState.AddModelError("ReviewError", "Trebuie să acordați un rating sau să scrieți un comentariu");
 
-			if (ModelState.IsValid)
+			if (!ModelState.IsValid)
+				return await Show(rev.ListingId);
+			
+			db.Reviews.Add(rev);
+			await db.SaveChangesAsync();
+			return Redirect("/Listings/Show/" + rev.ListingId);
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> GetNewMessages(int listingId, int afterId = 0)
+		{
+			var userId = _userManager.GetUserId(User);
+			var messages = await db.ChatMessages
+				.Where(m => m.ListingId == listingId && m.UserId == userId && m.Id > afterId)
+				.OrderBy(m => m.Id).Select(m => new
+                {
+                    id = m.Id,
+                    content = m.Content,
+                    date = m.Date.ToString("O"),
+                    isFromUser = m.IsFromUser
+                })
+
+                .ToListAsync();
+
+			return Json(messages);
+		}
+
+		[HttpPost]
+		public async Task<IActionResult> SendMessage([FromForm] ChatMessage mes)
+		{
+			mes.Date = DateTime.Now;
+			mes.IsFromUser = true;
+			mes.UserId = _userManager.GetUserId(User);
+
+			if (!ModelState.IsValid)
+				return await Show(mes.ListingId);
+
+			db.ChatMessages.Add(mes);
+			await db.SaveChangesAsync();
+
+			return Json(new
 			{
-				db.Reviews.Add(rev);
-				await db.SaveChangesAsync();
-				return Redirect("/Listings/Show/" + rev.ListingId);
-			}
-			else
-			{
-				Listing? ls = await db.Listings
-									  .Include(e => e.Category)
-									  .Include(e => e.Reviews)
-									  .Where(e => e.Id == rev.ListingId)
-									  .FirstOrDefaultAsync();
-
-				if (ls is null) return NotFound();
-
-				if (ls.ListingStatus != ListingStatus.Approved && _userManager.GetUserId(User) != ls.UserId && !User.IsInRole("Admin"))
-				{
-					TempData["message"] = "Nu aveți dreptul să vedeți acest anunț";
-					TempData["messageType"] = "alert-danger";
-					return RedirectToAction("Index");
-				}
-
-				int _perPage = 2;
-
-				IQueryable<Review> reviews = db.Reviews
-											   .Include(r => r.User)
-											   .Where(r => r.ListingId == ls.Id)
-											   .OrderByDescending(r => r.Date)
-											   .ThenByDescending(r => r.Id);
-
-				int totalItems = await reviews.CountAsync();
-				int lastPage = (int)Math.Ceiling((double)totalItems / _perPage);
-
-				if (!int.TryParse(HttpContext.Request.Query["page"], out int currentPage) || currentPage < 1)
-				{
-					currentPage = 1;
-				}
-
-				if (lastPage > 0 && currentPage > lastPage)
-				{
-					currentPage = lastPage;
-				}
-
-				var offset = (currentPage - 1) * _perPage;
-
-				var paginatedReviews= await reviews.Skip(offset)
-													 .Take(_perPage)
-													 .ToListAsync();
-
-				ViewBag.LastPage = lastPage;
-				ViewBag.CurrentPage = currentPage;
-				ViewBag.PaginatedReviews = paginatedReviews;
-				ViewBag.PaginationBaseUrl = $"/Listings/Show/{ls.Id}?page=";
-
-				bool hasReview = _userManager.GetUserId(User) != null && (ls.Reviews?.Any(r => r.UserId == _userManager.GetUserId(User)) ?? false);
-
-				ViewBag.CanAddToCart = ls.UserId != _userManager.GetUserId(User);
-				ViewBag.CanEditListing = ls.UserId == _userManager.GetUserId(User) || User.IsInRole("Admin");
-				ViewBag.CanLeaveReview = !hasReview && ls.UserId != _userManager.GetUserId(User) && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
-				ViewBag.IsFavorite = _userManager.GetUserId(User) != null && await db.Favorites.AnyAsync(f => f.UserId == _userManager.GetUserId(User) && f.ListingId == ls.Id);
-				SetAccessRights();
-
-				return View(ls);
-			}
+				id = mes.Id,
+				content = mes.Content,
+				date = mes.Date.ToString("O")
+			});
 		}
 
 		[HttpGet]
@@ -289,14 +269,14 @@ namespace CampusMarket.Controllers
 				TempData["message"] = "Anunțul " + ls.Title + " a fost adăugat";
 				
 				if(ls.ListingStatus == ListingStatus.Pending)
-                    TempData["message"] += ". Va necesita aprobare de la Administrator.";
+					TempData["message"] += ". Va necesita aprobare de la Administrator.";
 
 				TempData["messageType"] = "alert-success";
 				return RedirectToAction("Show", "Listings", new { id = ls.Id });
 			}
 
 			ls.CategorySelection = await GetAllCategories();
-            return View(ls);
+			return View(ls);
 		}
 
 		[HttpGet]
@@ -392,7 +372,7 @@ namespace CampusMarket.Controllers
 				ls.Image = requestListing.Image;
 				ChangeToPending(ls);
 
-                await db.SaveChangesAsync();
+				await db.SaveChangesAsync();
 
 				if (isUpdated && !string.IsNullOrEmpty(oldImage))
 				{
@@ -430,7 +410,7 @@ namespace CampusMarket.Controllers
 			return RedirectToAction("Index");
 		}
 
-        [HttpPost]
+		[HttpPost]
 		public async Task<IActionResult> UpdateStatus(int listingId, string submitButton, string feedback = "")
 		{
 			Listing? ls = await db.Listings.FindAsync(listingId);
@@ -449,9 +429,9 @@ namespace CampusMarket.Controllers
 
 			ls.ListingAdminFeedback = feedback;
 			ls.ListingStatus = approve ? ListingStatus.Approved : ListingStatus.Rejected;
-            ls.ListingStatusChangeDate = DateTime.UtcNow;
+			ls.ListingStatusChangeDate = DateTime.UtcNow;
 
-            if (!ModelState.IsValid)
+			if (!ModelState.IsValid)
 				return View(ls);
 
 			await db.SaveChangesAsync();
@@ -472,9 +452,9 @@ namespace CampusMarket.Controllers
 
 		private void ChangeToPending(Listing ls)
 		{
-            ls.ListingStatus = User.IsInRole("Admin") ? ListingStatus.Approved : ListingStatus.Pending;
-            ls.ListingStatusChangeDate = DateTime.UtcNow;
-        }
+			ls.ListingStatus = User.IsInRole("Admin") ? ListingStatus.Approved : ListingStatus.Pending;
+			ls.ListingStatusChangeDate = DateTime.UtcNow;
+		}
 
 		private string SanitizeDescription(string? htmlDescription)
 		{

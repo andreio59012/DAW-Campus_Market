@@ -15,6 +15,7 @@ namespace CampusMarket.Data
         public DbSet<RoleRequest> RoleRequests { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
         public DbSet<Favorite> Favorites { get; set; }
+        public DbSet<ChatMessage> ChatMessages { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -273,3 +273,201 @@
 	</div>
 </div>
 
+@* Chat lateral *@
+<div id="chat-widget" class="chat-widget">
+	<button id="chat-toggle-btn" type="button" class="btn btn-success rounded-circle chat-toggle-btn shadow">
+		<i class="bi bi-chat-dots-fill fs-4"></i>
+	</button>
+
+	<div id="chat-window" class="card shadow chat-window d-none">
+		<div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+			<h6 class="mb-0 fw-semibold">Chat</h6>
+			<button type="button" id="chat-close-btn" class="btn-close btn-close-white" aria-label="Închide"></button>
+		</div>
+
+		<div id="chat-messages" class="card-body chat-messages d-flex flex-column gap-2">
+			<p id="chat-empty" class="text-muted mb-0 text-center">Momentan nu există mesaje.</p>
+		</div>
+
+		<div class="card-footer bg-white">
+			<form id="chat-form" method="post" asp-controller="Listings" asp-action="SendMessage" class="d-flex gap-2">
+				<input type="hidden" name="ListingId" value="@Model.Id" />
+				<input type="text" name="Content" class="form-control" placeholder="Scrie un mesaj..." autocomplete="off" required />
+				<button class="btn btn-success" type="submit">
+					<i class="bi bi-send-fill"></i>
+				</button>
+			</form>
+		</div>
+	</div>
+</div>
+
+<style>
+	.chat-widget {
+		position: fixed;
+		bottom: 25px;
+		right: 25px;
+		z-index: 1050;
+	}
+
+	.chat-toggle-btn {
+		width: 56px;
+		height: 56px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.chat-window {
+		position: fixed;
+		bottom: 95px;
+		right: 25px;
+		width: 340px;
+		max-width: calc(100vw - 50px);
+		height: 450px;
+		max-height: calc(100vh - 120px);
+		display: flex;
+		flex-direction: column;
+	}
+
+		.chat-window .card-body.chat-messages {
+			flex: 1;
+			overflow-y: auto;
+		}
+
+	.chat-bubble {
+		max-width: 80%;
+		padding: 0.5rem 0.75rem;
+		border-radius: 0.75rem;
+	}
+
+	.chat-bubble-mine {
+		background-color: #d1e7dd;
+	}
+
+	.chat-bubble-other {
+		background-color: #f1f1f1;
+	}
+</style>
+
+<script>
+	(function () {
+		var toggleBtn = document.getElementById('chat-toggle-btn');
+		var closeBtn = document.getElementById('chat-close-btn');
+		var chatWindow = document.getElementById('chat-window');
+		var chatMessages = document.getElementById('chat-messages');
+		var form = document.getElementById('chat-form');
+		   
+		var listingId = @Model.Id;
+		var messagesUrl = '@Url.Action("GetNewMessages", "Listings")';
+		var lastMessageId = 0;
+		var polling = false;
+		   
+		chatMessages.querySelectorAll('[data-message-id]').forEach(function (bubble) {
+			lastMessageId = Math.max(
+				lastMessageId,
+				Number(bubble.dataset.messageId) || 0
+			);
+		});
+		   
+		toggleBtn.addEventListener('click', function () {
+			chatWindow.classList.toggle('d-none');
+			if (!chatWindow.classList.contains('d-none')) {
+				chatMessages.scrollTop = chatMessages.scrollHeight;
+			}
+		});
+			
+		closeBtn.addEventListener('click', function () {
+			chatWindow.classList.add('d-none');
+		});
+
+		function appendMessage(message) {
+			// Prevent duplicates if polling and sending happen at the same time.
+			if (chatMessages.querySelector('[data-message-id="' + message.id + '"]')) {
+				return;
+			}
+
+			var emptyMessage = document.getElementById('chat-empty');
+			if (emptyMessage) {
+				emptyMessage.remove();
+			}
+
+			var bubble = document.createElement('div');
+			bubble.className = message.isFromUser ? 'chat-bubble chat-bubble-mine align-self-end' : 'chat-bubble chat-bubble-other align-self-start';
+			bubble.dataset.messageId = message.id;
+
+			var content = document.createElement('div');
+			content.textContent = message.content;
+
+			var date = document.createElement('div');
+			date.className = 'small text-muted text-end';
+			date.textContent = new Date(message.date).toLocaleString();
+
+			bubble.appendChild(content);
+			bubble.appendChild(date);
+			chatMessages.appendChild(bubble);
+
+			lastMessageId = Math.max(lastMessageId, Number(message.id) || 0);
+			chatMessages.scrollTop = chatMessages.scrollHeight;
+		}
+
+		form.addEventListener('submit', async function (event) {
+			event.preventDefault();
+
+			var input = form.querySelector('input[name="Content"]');
+			var button = form.querySelector('button[type="submit"]');
+			button.disabled = true;
+
+			try {
+				var response = await fetch(form.action, {
+					method: 'POST',
+					body: new FormData(form)
+				});
+
+				var result = await response.json();
+
+				if (!response.ok) {
+					throw new Error(result.error || 'Nu s-a putut trimite mesajul.');
+				}
+
+				// SendMessage must return id, content, and date.
+				appendMessage({
+					id: result.id,
+					content: result.content,
+					date: result.date,
+					isFromUser: true
+				});
+
+				input.value = '';
+				input.focus();
+			} catch (error) {
+				alert(error.message);
+			} finally {
+				button.disabled = false;
+			}
+		});
+
+		async function fetchNewMessages() {
+			if (polling) return;
+			polling = true;
+
+			try {
+				var url = new URL(messagesUrl, window.location.origin);
+				url.searchParams.set('listingId', listingId);
+				url.searchParams.set('afterId', lastMessageId);
+
+				var response = await fetch(url);
+				if (!response.ok) return;
+
+				var messages = await response.json();
+				messages.forEach(appendMessage);
+			} catch (error) {
+				console.error('Nu s-au putut prelua mesajele noi:', error);
+			} finally {
+				polling = false;
+			}
+		}
+
+		setInterval(fetchNewMessages, 2000);
+		fetchNewMessages();
+	 })();
+</script>
