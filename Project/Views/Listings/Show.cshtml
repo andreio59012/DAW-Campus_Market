@@ -54,12 +54,18 @@
 					{
 						case ListingStatus.Approved:
 							<div class="text-success mb-2"><strong><i>Acest anunț a fost aprobat de un Administrator și poate fi vizualizat de alți utilizatori.</i></strong></div>
-							<i>Feedback:<br />@Model.ListingAdminFeedback</i>
+							@if (!String.IsNullOrWhiteSpace(Model.ListingAdminFeedback))
+							{
+								<i>Feedback:<br />@Model.ListingAdminFeedback</i>
+							}
 							break;
 
 						case ListingStatus.Rejected:
 							<div class="text-danger mb-2"><strong><i>Acest anunț a fost respins de un Administrator și nu poate fi încă vizualizat de alți utilizatori.</i></strong></div>
-							<i>Feedback:<br />@Model.ListingAdminFeedback</i>
+							@if(!String.IsNullOrWhiteSpace(Model.ListingAdminFeedback)) 
+							{
+								<i>Feedback:<br />@Model.ListingAdminFeedback</i>
+							}
 							break;
 
 						case ListingStatus.Pending:

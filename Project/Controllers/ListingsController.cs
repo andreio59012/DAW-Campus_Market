@@ -280,20 +280,23 @@ namespace CampusMarket.Controllers
 
 			ls.Description = SanitizeDescription(ls.Description);
 			ModelState.Remove(nameof(ls.Description));
+			ChangeToPending(ls);
 
 			if (TryValidateModel(ls))
 			{
 				db.Listings.Add(ls);
 				await db.SaveChangesAsync();
-				TempData["message"] = "Anunțul " + ls.Title + " a fost adăugat. Va necesita aprobare de la Administrator.";
+				TempData["message"] = "Anunțul " + ls.Title + " a fost adăugat";
+				
+				if(ls.ListingStatus == ListingStatus.Pending)
+                    TempData["message"] += ". Va necesita aprobare de la Administrator.";
+
 				TempData["messageType"] = "alert-success";
 				return RedirectToAction("Show", "Listings", new { id = ls.Id });
 			}
 
 			ls.CategorySelection = await GetAllCategories();
-			ls.ListingStatus = ListingStatus.Pending;
-			ls.ListingStatusChangeDate = DateTime.UtcNow;
-			return View(ls);
+            return View(ls);
 		}
 
 		[HttpGet]
@@ -387,8 +390,7 @@ namespace CampusMarket.Controllers
 				ls.CategoryId = requestListing.CategoryId;
 				ls.ProductStatus = requestListing.ProductStatus;
 				ls.Image = requestListing.Image;
-				ls.ListingStatus = ListingStatus.Pending;
-                ls.ListingStatusChangeDate = DateTime.UtcNow;
+				ChangeToPending(ls);
 
                 await db.SaveChangesAsync();
 
@@ -428,8 +430,8 @@ namespace CampusMarket.Controllers
 			return RedirectToAction("Index");
 		}
 
-		[HttpPost]
-		public async Task<IActionResult> UpdateStatus(int listingId, string feedback, string submitButton)
+        [HttpPost]
+		public async Task<IActionResult> UpdateStatus(int listingId, string submitButton, string feedback = "")
 		{
 			Listing? ls = await db.Listings.FindAsync(listingId);
 
@@ -467,6 +469,12 @@ namespace CampusMarket.Controllers
 			ViewBag.UserIsSeller = User.IsInRole("Seller");
 			ViewBag.ShowAddButton = User.IsInRole("Seller") || User.IsInRole("Admin");
 		}
+
+		private void ChangeToPending(Listing ls)
+		{
+            ls.ListingStatus = User.IsInRole("Admin") ? ListingStatus.Approved : ListingStatus.Pending;
+            ls.ListingStatusChangeDate = DateTime.UtcNow;
+        }
 
 		private string SanitizeDescription(string? htmlDescription)
 		{
