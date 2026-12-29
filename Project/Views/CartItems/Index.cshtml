@@ -112,8 +112,12 @@ else
         </div>
     }
     <hr />
-    <div class="text-end fs-5">
-        Subtotal (@Model.Sum(ci => ci.Quantity) produse):
-        <strong>@Model.Sum(ci => (ci.Listing?.Price ?? 0) * ci.Quantity).ToString("0.00") Lei</strong>
+    <div class="d-flex justify-content-between fs-5">
+        <form method="post" asp-controller="Reservations" asp-action="Create">
+            <button class="btn btn-secondary">Plasează rezervarea</button>
+        </form>
+        <span>Subtotal (@(Model.Sum(ci => ci.Quantity)) @(Model.Sum(ci => ci.Quantity) == 1 ? "produs" : "produse")):
+            <strong>@Model.Sum(ci => (ci.Listing?.Price ?? 0) * ci.Quantity).ToString("0.00") Lei</strong>
+        </span>
     </div>
 }
