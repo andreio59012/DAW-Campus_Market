@@ -96,9 +96,9 @@ namespace CampusMarket.Services
 					reviews = "(No reviews.)";
 
 				string systemPrompt = $"""
-				You're an assistant on an e-commerce site whose role is to answer
-				questions about a product.
+				You're an assistant on an e-commerce site whose role is to answer questions about a product.
 				If requested information is unavailable, say so clearly.
+				If the user asks something irrelevant to the product, do not answer, and redirect the conversation to be about the product.
 				Always match the language of the user's question.
 				Do not include any mark-up characters in your replies, only reply in plain-text.
 
