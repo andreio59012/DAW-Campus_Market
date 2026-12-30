@@ -24,6 +24,22 @@ namespace CampusMarket.Models
         [Display(Name = "Respins")]
         Rejected = 2
     }
+
+    public enum SortOption
+    {
+        [Display(Name = "Preț crescător")]
+        PriceAsc = 1,
+
+        [Display(Name = "Preț descrescător")]
+        PriceDesc = 2,
+
+        [Display(Name = "Rating crescător")]
+        RatingAsc = 3,
+
+        [Display(Name = "Rating descrescător")]
+        RatingDesc = 4
+    }
+
     public class Listing
     {
         // DB

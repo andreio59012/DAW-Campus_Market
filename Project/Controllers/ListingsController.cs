@@ -31,14 +31,15 @@ namespace CampusMarket.Controllers
 		}
 
 		[HttpGet]
-		public async Task<IActionResult> Index()
+		public async Task<IActionResult> Index(
+			List<int>? categoryIds, 
+			List<ProductStatus>? statuses,
+			SortOption? sort)
 		{
 			IQueryable<Listing> listings = db.Listings
 											 .Include(ls => ls.Category)
 											 .Include(ls => ls.Reviews)
-											 .Where(ls => ls.ListingStatus == ListingStatus.Approved)
-											 .OrderByDescending(ls => ls.CreatedAt)
-											 .ThenByDescending(ls => ls.Id); 
+											 .Where(ls => ls.ListingStatus == ListingStatus.Approved); 
 
 			if (TempData.ContainsKey("message"))
 			{
@@ -47,24 +48,61 @@ namespace CampusMarket.Controllers
 			}
 
 			var search = HttpContext.Request.Query["search"].ToString().Trim();
+			var queryParams = new List<string>();
 
 			if (search != "")
 			{
-				List<int> listingIds = await db.Listings
-											   .Where(ls => ls.Title.Contains(search))
-											   .Select(ls => ls.Id)
-											   .ToListAsync();
-
-				listings = db.Listings.Where(ls => listingIds.Contains(ls.Id))
-									  .Include(ls => ls.Category)
-									  .Include(ls => ls.Reviews)
-									  .OrderByDescending(ls => ls.CreatedAt)
-									  .ThenBy(ls => ls.Id);
+				listings = listings.Where(ls => ls.Title.Contains(search));
+				queryParams.Add("search=" + Uri.EscapeDataString(search));
 			}
 
 			ViewBag.SearchString = search;
 
-			var userId = _userManager.GetUserId(User);
+			if (categoryIds != null && categoryIds.Any())
+			{
+				listings = listings.Where(ls => categoryIds.Contains(ls.CategoryId));
+				foreach (var id in categoryIds)
+					queryParams.Add("categoryIds=" + id);
+			}
+
+			if (statuses != null && statuses.Any())
+			{
+				listings = listings.Where(ls => statuses.Contains(ls.ProductStatus));
+                foreach (var status in statuses)
+                    queryParams.Add("statuses=" + status);
+            }
+
+			listings = sort switch
+			{
+				SortOption.PriceAsc => listings.OrderBy(ls => ls.Price)
+                                       .ThenByDescending(ls => ls.CreatedAt)
+                                       .ThenByDescending(ls => ls.Id),
+
+				SortOption.PriceDesc => listings.OrderByDescending(ls => ls.Price)
+                                        .ThenByDescending(ls => ls.CreatedAt)
+                                        .ThenByDescending(ls => ls.Id),
+
+				SortOption.RatingAsc => listings.OrderBy(ls => ls.Reviews.Average(r => (double?)r.Rating) ?? 0)
+										.ThenByDescending(ls => ls.CreatedAt)
+                                        .ThenByDescending(ls => ls.Id),
+
+				SortOption.RatingDesc => listings.OrderByDescending(ls => ls.Reviews.Average(r => (double?)r.Rating) ?? 0)
+                                         .ThenByDescending(ls => ls.CreatedAt)
+										 .ThenByDescending(ls => ls.Id),
+
+				_ => listings.OrderByDescending(ls => ls.CreatedAt)
+                             .ThenByDescending(ls => ls.Id)
+			};
+
+			if (sort.HasValue) 
+				queryParams.Add("sort=" + sort.Value);
+
+            ViewBag.Categories = await db.Categories.OrderBy(c => c.CategoryName).ToListAsync();
+            ViewBag.SelectedCategories = categoryIds ?? new List<int>();
+            ViewBag.SelectedStatuses = statuses ?? new List<ProductStatus>();
+			ViewBag.CurrentSort = sort;
+
+            var userId = _userManager.GetUserId(User);
 			if (userId is not null)
 			{
 				ViewBag.FavoriteListingIds = await db.Favorites
@@ -95,10 +133,11 @@ namespace CampusMarket.Controllers
 
 			ViewBag.LastPage = lastPage;
 			ViewBag.CurrentPage = currentPage;
+			ViewBag.TotalItems = totalItems;
 
-			if (search != "")
+			if (queryParams.Any())
 			{
-				ViewBag.PaginationBaseUrl = "/Listings/Index/?search=" + Uri.EscapeDataString(search) + "&page";
+				ViewBag.PaginationBaseUrl = "/Listings/Index/?" + string.Join("&", queryParams) + "&page=";
             }
 			else
 			{
