@@ -1,13 +1,15 @@
 ﻿using CampusMarket.Data;
 using CampusMarket.Models;
+using CampusMarket.Services;
 using Ganss.Xss;
-using System.Net;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Build.Framework;
 using Microsoft.EntityFrameworkCore;
+using System.Net;
+using System.Text.RegularExpressions;
 
 namespace CampusMarket.Controllers
 {
@@ -17,17 +19,23 @@ namespace CampusMarket.Controllers
 		private readonly IWebHostEnvironment _env;
 		private readonly UserManager<ApplicationUser> _userManager;
 		private readonly RoleManager<IdentityRole> _roleManager;
+		private readonly IQueryService _queryService;
+		private readonly IServiceScopeFactory _scopeFactory;
 
 		public ListingsController(
 			ApplicationDbContext context,
 			IWebHostEnvironment env,
 			UserManager<ApplicationUser> userManager,
-			RoleManager<IdentityRole> roleManager
+			RoleManager<IdentityRole> roleManager,
+			IQueryService queryService,
+			IServiceScopeFactory scopeFactory
 		) {
 			db = context;
 			_env = env;
 			_userManager = userManager;
 			_roleManager = roleManager;
+			_scopeFactory = scopeFactory;
+			_queryService = queryService;
 		}
 
 		[HttpGet]
@@ -176,14 +184,14 @@ namespace CampusMarket.Controllers
 			var messages = await db.ChatMessages
 				.Where(m => m.ListingId == listingId && m.UserId == userId && m.Id > afterId)
 				.OrderBy(m => m.Id).Select(m => new
-                {
-                    id = m.Id,
-                    content = m.Content,
-                    date = m.Date.ToString("O"),
-                    isFromUser = m.IsFromUser
-                })
+				{
+					id = m.Id,
+					content = m.Content,
+					date = m.Date.ToString("O"),
+					isFromUser = m.IsFromUser
+				})
 
-                .ToListAsync();
+				.ToListAsync();
 
 			return Json(messages);
 		}
@@ -191,15 +199,23 @@ namespace CampusMarket.Controllers
 		[HttpPost]
 		public async Task<IActionResult> SendMessage([FromForm] ChatMessage mes)
 		{
-			mes.Date = DateTime.Now;
-			mes.IsFromUser = true;
-			mes.UserId = _userManager.GetUserId(User);
-
 			if (!ModelState.IsValid)
 				return await Show(mes.ListingId);
 
+			var listing = await db.Listings.FindAsync(mes.ListingId);
+			if (listing is null)
+				return NotFound();
+
+			var userId = _userManager.GetUserId(User);
+
+			mes.Date = DateTime.Now;
+			mes.IsFromUser = true;
+			mes.UserId = userId;
+
 			db.ChatMessages.Add(mes);
 			await db.SaveChangesAsync();
+
+			_ = SaveReplyInBackground(mes.ListingId, userId);
 
 			return Json(new
 			{
@@ -207,6 +223,46 @@ namespace CampusMarket.Controllers
 				content = mes.Content,
 				date = mes.Date.ToString("O")
 			});
+		}
+
+		private async Task SaveReplyInBackground(int listingId, string? userId)
+		{
+			try
+			{
+				using var scope = _scopeFactory.CreateScope();
+				var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+				var queryService = scope.ServiceProvider.GetRequiredService<IQueryService>();
+
+				var listing = await db.Listings
+					.Where(l => l.Id == listingId)
+					.Include(l => l.Category)
+					.Include(l => l.Reviews).FirstAsync();
+
+				if (listing is null) return;
+
+				var history = await db.ChatMessages
+					.Where(m => m.ListingId == listingId && m.UserId == userId)
+					.OrderBy(m => m.Id)
+					.ToListAsync();
+
+				var reply = await queryService.RequestResponseAsync(listing, history);
+				if (string.IsNullOrWhiteSpace(reply)) return;
+
+				db.ChatMessages.Add(new ChatMessage
+				{
+					ListingId = listingId,
+					UserId = userId,
+					Content = reply,
+					Date = DateTime.Now,
+					IsFromUser = false
+				});
+
+				await db.SaveChangesAsync();
+			}
+			catch (Exception)
+			{
+				//_logger.LogError(ex, "Failed to save the assistant reply.");
+			}
 		}
 
 		[HttpGet]
