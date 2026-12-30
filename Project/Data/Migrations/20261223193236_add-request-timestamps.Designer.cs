@@ -13,7 +13,7 @@ namespace CampusMarket.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20261223193236_add-request-timestamps")]
-    partial class addrequesttimestamps
+    partial class Addrequesttimestamps
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
