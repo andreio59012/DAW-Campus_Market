@@ -34,17 +34,35 @@ namespace CampusMarket.Controllers
 		public async Task<IActionResult> Index()
 		{
 			IQueryable<Listing> listings = db.Listings
-											 .Include(e => e.Category)
-											 .Include(e => e.Reviews)
-											 .Where(e => e.ListingStatus == ListingStatus.Approved)
-											 .OrderByDescending(e => e.CreatedAt)
-											 .ThenByDescending(e => e.Id); 
+											 .Include(ls => ls.Category)
+											 .Include(ls => ls.Reviews)
+											 .Where(ls => ls.ListingStatus == ListingStatus.Approved)
+											 .OrderByDescending(ls => ls.CreatedAt)
+											 .ThenByDescending(ls => ls.Id); 
 
 			if (TempData.ContainsKey("message"))
 			{
 				ViewBag.Message = TempData["message"];
 				ViewBag.MessageType = TempData["messageType"];
 			}
+
+			var search = HttpContext.Request.Query["search"].ToString().Trim();
+
+			if (search != "")
+			{
+				List<int> listingIds = await db.Listings
+											   .Where(ls => ls.Title.Contains(search))
+											   .Select(ls => ls.Id)
+											   .ToListAsync();
+
+				listings = db.Listings.Where(ls => listingIds.Contains(ls.Id))
+									  .Include(ls => ls.Category)
+									  .Include(ls => ls.Reviews)
+									  .OrderByDescending(ls => ls.CreatedAt)
+									  .ThenBy(ls => ls.Id);
+			}
+
+			ViewBag.SearchString = search;
 
 			var userId = _userManager.GetUserId(User);
 			if (userId is not null)
@@ -78,9 +96,17 @@ namespace CampusMarket.Controllers
 			ViewBag.LastPage = lastPage;
 			ViewBag.CurrentPage = currentPage;
 
-			ViewBag.PaginationBaseUrl = "/Listings/Index/?page=";
+			if (search != "")
+			{
+				ViewBag.PaginationBaseUrl = "/Listings/Index/?search=" + Uri.EscapeDataString(search) + "&page";
+            }
+			else
+			{
+                ViewBag.PaginationBaseUrl = "/Listings/Index/?page=";
+            }
 
-			SetAccessRights();
+
+            SetAccessRights();
 
 			return View(paginatedListings);
 		}

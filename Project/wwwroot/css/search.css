@@ -1,0 +1,14 @@
+﻿.navbar-search .input-group {
+    border: 1px solid gray;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.navbar-search .input-group > input,
+.navbar-search .input-group > button {
+    border: none;
+}
+
+.navbar-search .input-group > input:focus {
+    box-shadow: none;
+}
