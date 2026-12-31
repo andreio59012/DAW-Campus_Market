@@ -1,0 +1,92 @@
+﻿@model CampusMarket.Models.ApplicationUser
+@{ ViewBag.Title = "Vizualizare utilizator"; }
+
+@if (ViewBag.Message != null)
+{
+	<div class="alert @ViewBag.MessageType p-3 rounded-3 text-center mb-5">
+		@ViewBag.Message
+	</div>
+}
+
+<div class="card mt-5">
+	<div class="card-body d-flex justify-content-between flex-column">
+		<div>
+			<p><i class="bi bi-person"></i> <b>Username</b>: @Model.UserName</p>
+			<p><i class="bi bi-envelope"></i> <b>Email</b>: @Model.Email</p>
+
+			@if (ViewBag.Roles.Count > 0)
+			{
+				<p><i class="bi bi-person-badge"></i> <b>Roluri</b>:
+				@foreach (var role in ViewBag.Roles)
+				{
+					@role 
+				}
+				</p>
+			}
+		</div>
+		@if (ViewBag.CanDeleteUser || ViewBag.CanEditUser)
+		{
+			<div class="d-flex flex-row gap-2 p-3">
+				@if (ViewBag.CanEditUser)
+				{
+					<form asp-controller="Users" asp-action="Edit" asp-route-id="@Model.Id">
+						<button type="submit" class="btn btn-success">Editează</button>
+					</form>
+				}
+				@if (ViewBag.CanDeleteUser)
+				{
+					<form asp-controller="Users" asp-action="Delete" asp-route-id="@Model.Id" method="post">
+						<button type="submit" class="btn btn-danger">Șterge</button>
+					</form>
+				}
+			</div>
+		}
+	</div>
+</div>
+<br />
+
+<div class="card" id="listing-status">
+	<h3 class="card-header bg-white fw-semibold">Cereri</h3>
+
+	@if (ViewBag.RoleRequestsEmpty)
+	{
+		<div class="card-body">
+			<p class="text-muted mb-0">Momentan nu există cereri de la acest utilizator.</p>
+		</div>
+	}
+	else
+	{
+		@foreach (RoleRequest roleRequest in ViewBag.RoleRequests)
+		{
+			<div class="card-body">
+				<small>@roleRequest.StatusChangeDate</small>
+
+				@switch (roleRequest.Status)
+				{
+					case RoleRequestStatus.Approved:
+						<div class="text-success mb-2"><strong><i>Cererea rolului de vânzător a fost aprobată.</i></strong></div>
+						break;
+
+					case RoleRequestStatus.Rejected:
+						<div class="text-danger mb-2"><strong><i>Cererea rolului de vânzător a fost respinsă.</i></strong></div>
+						break;
+
+					case RoleRequestStatus.Pending:
+						<div class="text-warning mb-2"><strong><i>Cererea rolului de vânzător este în așteptare și necesită verificarea și aprobarea unui Administrator.</i></strong></div>
+						@if (ViewBag.CanEditRoles)
+						{
+							<div class="d-flex gap-2 mt-2">
+								<form method="post" asp-controller="Users" asp-action="RoleApprove" asp-route-id="@roleRequest.Id">
+									<button class="btn btn-success" type="submit">Aprobă</button>
+								</form>
+								<form method="post" asp-controller="Users" asp-action="RoleReject" asp-route-id="@roleRequest.Id">
+									<button class="btn btn-danger" type="submit">Respinge</button>
+								</form>
+							</div>
+						}
+						break;
+				}
+			</div>
+		}
+	}
+</div>

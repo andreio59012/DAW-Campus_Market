@@ -43,25 +43,16 @@ else
 						break;
 
 					case FreeformRequestType.Role:
-						<h4 class="bi bi-person me-1"> @request.RoleRequest?.User?.UserName</h4>
-						<i>Cerere pentru rolul "Vânzător"</i>
-						<small>@request.RoleRequest?.StatusChangeDate</small>
-						<div class="card-text">
-							Status:
-							@if (request.RoleRequest is not null)
-								@Html.DisplayFor(_ => request.RoleRequest.Status)
+						<a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Show" asp-route-id="@request.RoleRequest?.UserId">
+							<h4 class="bi bi-person me-1"> @request.RoleRequest?.User?.UserName</h4>
+							<i>Cerere pentru rolul "Vânzător"</i>
+							<small>@request.RoleRequest?.StatusChangeDate</small>
+							<div class="card-text">
+								Status:
+								@if (request.RoleRequest is not null)
+									@Html.DisplayFor(_ => request.RoleRequest.Status)
 							</div>
-							@if (ViewBag.UserIsAdmin)
-						{
-							<div class="d-flex gap-2 mt-2">
-								<form method="post" asp-controller="Requests" asp-action="RoleApprove" asp-route-id="@request.RoleRequest?.Id">
-									<button class="btn btn-success" type="submit">Aprobă</button>
-								</form>
-								<form method="post" asp-controller="Requests" asp-action="RoleReject" asp-route-id="@request.RoleRequest?.Id">
-									<button class="btn btn-danger" type="submit">Respinge</button>
-								</form>
-							</div>
-						}
+						</a>
 						break;
 				}
 			</div>

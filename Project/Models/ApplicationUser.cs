@@ -15,6 +15,7 @@ namespace CampusMarket.Models
         public virtual ICollection<Listing> Listings { get; set; } = new List<Listing>();
         public virtual ICollection<RoleRequest> RoleRequests { get; set; } = new List<RoleRequest>();
         public virtual ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
+        public virtual ICollection<ChatMessage> ChatMessages { get; set; } = new List<ChatMessage>();
         public virtual ICollection<CartItem> CartItems { get; set; } = new List<CartItem>();
         public virtual ICollection<Favorite> Favorites { get; set; } = new List<Favorite>();
 

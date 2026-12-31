@@ -1,0 +1,59 @@
+﻿@model CampusMarket.Models.ApplicationUser
+@{ ViewBag.Title = "Editare utilizator"; }
+
+<h2 class="text-center mt-4 mb-4">Editare utilizator</h2>
+
+<form asp-controller="Users" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+	<div asp-validation-summary="All" class="text-danger"></div>
+
+	<i class="bi bi-person"></i>
+	<label asp-for="UserName">Nume de utilizator</label>
+	<input asp-for="UserName" class="form-control" />
+	<br />
+
+	<i class="bi bi-envelope"></i>
+	<label asp-for="Email">Email</label>
+	<input asp-for="Email" class="form-control" />
+	<br />
+
+	<i class="bi bi-phone"></i>
+	<label asp-for="PhoneNumber">Număr de telefon</label>
+	<input asp-for="PhoneNumber" class="form-control" />
+	<br />
+
+	<i class="bi bi-person"></i>
+	<label asp-for="FirstName">Prenume</label>
+	<input asp-for="FirstName" class="form-control" />
+	<br />
+
+	<i class="bi bi-person"></i>
+	<label asp-for="LastName">Nume</label>
+	<input asp-for="LastName" class="form-control" />
+	<br />
+
+	@if (ViewBag.CanEditRoles)
+	{
+		<i class="bi bi-card-list"></i>
+		<label for="newRole">Selectați rolul</label>
+
+		<select id="newRole" name="newRole" class="form-control">
+			@* opțiunea implicită nu are valoare: dacă rămâne selectată, formularul nu este acceptat *@
+			<option value="">Selectați rolul</option>
+
+			@foreach (var role in Model.AllRoles ?? [])
+			{
+				if (ViewBag.UserRole == role.Value)
+				{
+					<option selected="selected" value="@role.Value">@role.Text</option>
+				}
+				else
+				{
+					<option value="@role.Value">@role.Text</option>
+				}
+			}
+		</select>
+		<br />
+	}
+
+	<button type="submit" class="btn btn-sm btn-success">Modifică utilizatorul</button>
+</form>
