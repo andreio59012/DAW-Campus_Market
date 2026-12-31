@@ -109,6 +109,8 @@ namespace CampusMarket.Controllers
 								.Include(e => e.Reviews)
 								.FirstOrDefaultAsync(e => e.Id == id);
 
+			var userId = _userManager.GetUserId(User);
+
 			if (ls is null)
 				return NotFound();
 
@@ -147,13 +149,13 @@ namespace CampusMarket.Controllers
 			ViewBag.PaginatedReviews = paginatedReviews;
 			ViewBag.PaginationBaseUrl = $"/Listings/Show/{id}?page=";
 
-			// other viewbag stuff
 			bool hasReview = userId != null && (ls.Reviews?.Any(r => r.UserId == userId) ?? false);
-			SetAccessRights();
+			bool hasReserved = await HasReservedListing(userId, ls.Id);
 
+			SetAccessRights();
 			ViewBag.CanAddToCart = ls.UserId != userId && ls.ListingStatus == ListingStatus.Approved;
-			ViewBag.CanEditListing = ls.UserId == userId || User.IsInRole("Admin");
-			ViewBag.CanLeaveReview = !hasReview && ls.UserId != userId && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
+            ViewBag.CanEditListing = ls.UserId == userId || User.IsInRole("Admin");
+			ViewBag.CanLeaveReview = !hasReview && hasReserved && ls.UserId != userId && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
 			ViewBag.IsFavorite = userId != null && await db.Favorites.AnyAsync(f => f.UserId == userId && f.ListingId == ls.Id);
 			ViewBag.CanSeeStatus = ls.UserId == userId || User.IsInRole("Admin");
 			ViewBag.CanEditStatus = User.IsInRole("Admin") && ls.ListingStatus == ListingStatus.Pending;
@@ -163,8 +165,37 @@ namespace CampusMarket.Controllers
 		[HttpPost] 
 		public async Task<IActionResult> Show([FromForm] Review rev)
 		{
-			rev.Date = DateTime.Now;
-			rev.UserId = _userManager.GetUserId(User);
+			var userId = _userManager.GetUserId(User);
+			if (userId is null) return Challenge();
+
+            Listing? ls = await db.Listings
+                                      .Include(e => e.Category)
+                                      .Include(e => e.Reviews)
+                                      .Where(e => e.Id == rev.ListingId)
+                                      .FirstOrDefaultAsync();
+
+            if (ls is null) return NotFound();
+
+            if (ls.ListingStatus != ListingStatus.Approved && userId != ls.UserId && !User.IsInRole("Admin"))
+            {
+                TempData["message"] = "Nu aveți dreptul să vedeți acest anunț";
+                TempData["messageType"] = "alert-danger";
+                return RedirectToAction("Index");
+            }
+
+            bool hasReview = (ls.Reviews?.Any(r => r.UserId == userId) ?? false);
+            bool hasReserved = await HasReservedListing(userId, rev.ListingId);
+			bool canLeaveReview = !hasReview && hasReserved && ls.UserId != userId && ((User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin")));
+
+			if (!canLeaveReview)
+			{
+                TempData["message"] = "Nu aveți dreptul să lăsați o recenzie pentru acest produs.";
+                TempData["messageType"] = "alert-danger";
+                return Redirect("/Listings/Show/" + rev.ListingId);
+            }
+
+            rev.Date = DateTime.Now;
+			rev.UserId = userId;
 
 			if (rev.Rating is null && string.IsNullOrWhiteSpace(rev.Content))
 				ModelState.AddModelError("ReviewError", "Trebuie să acordați un rating sau să scrieți un comentariu");
@@ -510,6 +541,15 @@ namespace CampusMarket.Controllers
 		{
 			ls.ListingStatus = User.IsInRole("Admin") ? ListingStatus.Approved : ListingStatus.Pending;
 			ls.ListingStatusChangeDate = DateTime.UtcNow;
+		}
+
+		private async Task<bool> HasReservedListing(string? userId, int listingId)
+		{
+			if (string.IsNullOrEmpty(userId)) return false;
+
+			return await db.ReservationItems.AnyAsync(ri => ri.ListingId == listingId 
+			&& ri.Reservation!.UserId == userId 
+			&& ri.Reservation.ReservationStatus == ReservationStatus.Completed);
 		}
 
 		private string SanitizeDescription(string? htmlDescription)

@@ -1,0 +1,118 @@
+﻿@model IEnumerable<Reservation>
+
+@{
+	ViewBag.Title = "Rezervările mele";
+}
+
+@if (ViewBag.Message != null)
+{
+	<h2 class="alert @(ViewBag.MessageType ?? "alert-success") p-3 rounded-3 text-center mb-5">@ViewBag.Message</h2>
+}
+
+@if (!Model.Any())
+{
+	<h2 class="text-info">Momentan nu ai făcut nici o rezervare. Poți plasa o rezervare direct din coșul propriu!</h2>
+	<br />
+	<a class="btn btn-primary" asp-controller="CartItems" asp-action="Index">Vezi coșul</a>
+}
+else
+{
+	<div class="reservations-header d-flex justify-content-between align-items-end">
+		<h2>Rezervările mele</h2>
+	</div>
+
+	<hr />
+
+	<div class="d-flex flex-column gap-4">
+		@foreach (var res in Model)
+		{
+			var remainingSeconds = res.ReservationStatus == ReservationStatus.Active
+								 ? Math.Max(0, (int)Math.Ceiling((res.CompletedAt - DateTime.Now).TotalSeconds))
+								 : 0;
+
+			var badgeClass = res.ReservationStatus switch
+			{
+				ReservationStatus.Active => "bg-warning text-dark",
+				ReservationStatus.Completed => "bg-success",
+				ReservationStatus.Cancelled => "bg-secondary",
+				_ => "bg-secondary"
+			};
+
+			<div class="card shadow-sm">
+				<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+					<div>
+						<strong>Rezervarea nr. <span class="underline-thickness-1">@res.Id</span></strong>
+					</div>
+					<span class="badge @badgeClass">@Html.DisplayFor(_ => res.ReservationStatus)</span>
+				</div>
+
+				<div class="card-body p-0">
+					<ul class="list-group list-group-flush">
+						@foreach (var item in res.Items)
+						{
+							<li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+								<div class="d-flex align-items-center gap-3">
+									@if (!string.IsNullOrEmpty(item.Listing?.Image))
+									{
+										<img src="@item.Listing.Image" alt="@item.ListingTitle" class="rounded border"
+												style="width: 56px; height: 56px; object-fit: contain;" />
+									}
+									else
+									{
+										<div class="rounded border bg-light d-flex align-items-center justify-content-center text-muted" style="width: 56px; height: 56px;">
+											<i class="bi bi-image"></i>
+										</div>
+									}
+
+									<div>
+										@if (item.ListingId.HasValue && item.Listing != null)
+										{
+											<a asp-controller="Listings" asp-action="Show" asp-route-id="@item.ListingId" class="fw-semibold text-decoration-none text-dark">
+												@item.ListingTitle
+											</a>
+										}
+										else
+										{
+											<span class="fw-semibold">@item.ListingTitle</span>
+											<span class="badge bg-light text-muted border ms-1">Anunț șters</span>
+										}
+										<div class="text-muted small">
+											@item.Quantity buc. &times; @item.Price.ToString("0.00") Lei
+										</div>
+									</div>
+								</div>
+
+								<div class="fw-semibold text-nowrap">
+									@((item.Quantity * item.Price).ToString("0.00")) Lei
+								</div>
+							</li>
+						}
+					</ul>
+				</div>
+
+				<div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+					<div class="fs-5 fw-bold">
+						Total: @res.TotalPrice.ToString("0.00") Lei
+					</div>
+
+					@if (res.ReservationStatus == ReservationStatus.Active && remainingSeconds > 0)
+					{
+						<div class="d-flex align-items-center gap-3">
+							<span class="text-muted small reservation-countdown"
+								  data-remaining-seconds="@remainingSeconds"
+								  data-reservation-id="@res.Id">
+								Mai poți anula în: <strong>@remainingSeconds s</strong>
+							</span>
+
+							<form method="post" asp-controller="Reservations" asp-action="Cancel" asp-route-id="@res.Id" class="m-0">
+								<button type="submit" class="btn btn-outline-danger btn-sm cancel-btn-@res.Id">
+									Anulează rezervarea
+								</button>
+							</form>
+						</div>
+					}
+				</div>
+			</div>
+		}
+	</div>
+}
