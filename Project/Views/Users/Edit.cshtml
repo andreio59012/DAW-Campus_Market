@@ -31,29 +31,26 @@
 	<input asp-for="LastName" class="form-control" />
 	<br />
 
-	@if (ViewBag.CanEditRoles)
-	{
-		<i class="bi bi-card-list"></i>
-		<label for="newRole">Selectați rolul</label>
+	<i class="bi bi-card-list"></i>
+	<label for="newRole">Selectați rolul</label>
 
-		<select id="newRole" name="newRole" class="form-control">
-			@* opțiunea implicită nu are valoare: dacă rămâne selectată, formularul nu este acceptat *@
-			<option value="">Selectați rolul</option>
+	<select id="newRole" name="newRole" class="form-control">
+		@* opțiunea implicită nu are valoare: dacă rămâne selectată, formularul nu este acceptat *@
+		<option value="">Selectați rolul</option>
 
-			@foreach (var role in Model.AllRoles ?? [])
+		@foreach (var role in Model.AllRoles ?? [])
+		{
+			if (ViewBag.UserRole == role.Value)
 			{
-				if (ViewBag.UserRole == role.Value)
-				{
-					<option selected="selected" value="@role.Value">@role.Text</option>
-				}
-				else
-				{
-					<option value="@role.Value">@role.Text</option>
-				}
+				<option selected="selected" value="@role.Value">@role.Text</option>
 			}
-		</select>
-		<br />
-	}
+			else
+			{
+				<option value="@role.Value">@role.Text</option>
+			}
+		}
+	</select>
+	<br />
 
 	<button type="submit" class="btn btn-sm btn-success">Modifică utilizatorul</button>
 </form>
