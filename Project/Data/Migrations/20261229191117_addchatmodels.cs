@@ -5,7 +5,7 @@
 namespace CampusMarket.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class addchatmodels : Migration
+    public partial class Addchatmodels : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

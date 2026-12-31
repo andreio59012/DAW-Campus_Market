@@ -13,7 +13,7 @@ namespace CampusMarket.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20261229191117_addchatmodels")]
-    partial class addchatmodels
+    partial class Addchatmodels
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

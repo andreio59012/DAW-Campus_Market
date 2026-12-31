@@ -161,8 +161,6 @@ namespace CampusMarket.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Show(int id)
 		{
-			var userId = _userManager.GetUserId(User);
-
 			if (TempData.ContainsKey("message"))
 			{
 				ViewBag.Message = TempData["message"];
