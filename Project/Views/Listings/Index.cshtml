@@ -3,10 +3,16 @@
 @{
     ViewBag.Title = "Anunțuri";
     var favoriteIds = ViewBag.FavoriteListingIds as HashSet<int> ?? new HashSet<int>();
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    var selectedCategories = ViewBag.SelectedCategories as List<int> ?? new List<int>();
+    var selectedStatuses = ViewBag.SelectedStatuses as List<ProductStatus> ?? new List<ProductStatus>();
+    var searchString = ViewBag.SearchString as string ?? "";
+    int totalItems = ViewBag.TotalItems ?? Model.Count();
+    SortOption? sort = ViewBag.CurrentSort;
 }
 
-<h2 class="text-center mt-5">Afișare anunțuri</h2>
-<br/>
+@* <h2 class="text-center mt-5">Afișare anunțuri</h2> *@
+@* <br/> *@
 
 @if (ViewBag.Message != null)
 {
@@ -25,10 +31,48 @@
     <aside class="col-12 col-lg-3">
         <div class="card shadow-sm sticky-top" style="top: 25px;">
             <div class="card-header bg-white fw-semibold">
-                <i class="bi bi-funnel"></i> [DEMO] Filtre
+                <i class="bi bi-funnel"></i> Filtrează
             </div>
-            <div class="card-body text-muted small">
-                <p class="mb-0">...</p>
+            <div class="card-body small">
+                <form method="get" asp-controller="Listings" asp-action="Index" id="filterForm">
+                    @if (!string.IsNullOrEmpty(searchString))
+                    {
+                        <input type="hidden" name="search" value="@searchString" />
+                    }
+
+                    @* Categories *@
+                    <h6 class="fw-semibold mb-2">Categorii</h6>
+                    <div class="d-flex flex-column gap-1 mb-3 ps-1 pe-2 py-1 overflow-y-auto" style="max-height: 200px; margin-left: -0.25rem;">
+                        @foreach (var cat in categories)
+                            {
+                                <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="categoryIds" value="@cat.Id" id="cat-@cat.Id" checked="@selectedCategories.Contains(cat.Id)" />
+                                    <label class="form-check-label" for="cat-@cat.Id">@cat.CategoryName</label>
+                                </div>
+                            }
+                    </div>
+
+                    <hr />
+
+                    @* Product status *@
+                    <h6 class="fw-semibold mb-2">Starea produsului</h6>
+                    <div class="d-flex flex-column gap-1 mb-3">
+                            @foreach (var status in Enum.GetValues<ProductStatus>())
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="statuses" value="@status" id="status-@status" checked="@selectedStatuses.Contains(status)"/>
+                                    <label class="form-check-label" for="status-@status">@Html.DisplayFor(_ => status)</label>
+                                </div>
+                            }
+                    </div>
+
+                    @if (selectedCategories.Any() || selectedStatuses.Any() || !string.IsNullOrEmpty(searchString) || sort.HasValue)
+                    {
+                        <a asp-controller="Listings" asp-action="Index" class="btn btn-outline-secondary btn-sm w-100 mt-2">
+                            Resetează filtrele
+                        </a>
+                    }
+                </form>
             </div>
         </div>
     </aside>
@@ -43,13 +87,40 @@
         }
         else
         {
+            <div class="section-header mb-4 d-flex flex-column">
+                <div class="d-flex gap-1 justify-content-start">
+                    @if (searchString != "")
+                    {
+                        <h3 class="fs-4">Rezultate pentru "@searchString"</h3>
+                    }
+                    <span class="fs-5 text-muted">(@(totalItems == 1 ? "1 anunț" : $"{totalItems} anunțuri"))</span>
+                </div>
+                
+                @* ? Maybe filter badges ? *@
+                @* @if (selectedCategories.Any() || selectedStatuses.Any()) { } *@
+
+                <div class="d-flex align-items-center gap-2">
+                    <label for="sort" class="small text-muted mb-0 text-nowrap">Ordonează după:</label>
+                    <select asp-for="@sort"
+                            form="filterForm"
+                            class="form-select form-select-sm w-auto sort-select">
+                        <option value="">Cele mai noi</option>
+                        @foreach (var option in Enum.GetValues<SortOption>())
+                        {
+                            <option value="@option">@Html.DisplayFor(_ => option)</option>
+                        }
+                    </select>
+                </div>
+
+            </div>
+
             <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
                 @foreach (var ls in Model)
                 {
                     var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}#listing-{ls.Id}";
                     bool isFavorite = favoriteIds.Contains(ls.Id);
 
-                    <div class="col">
+                    <div class="col" id="listing-@ls.Id">
                         <div class="card h-100 shadow-sm">
                             <div class="position-relative">
                                 <a asp-controller="Listings" asp-action="Show" asp-route-id="@ls.Id">
@@ -173,5 +244,14 @@
     </section>
 </div>
 
+@section Scripts {
+    <script>
+        document.querySelectorAll('#filterForm input[type="checkbox"], select[form="filterForm"]').forEach(e => {
+            e.addEventListener('change', () => {
+                document.forms.namedItem('filterForm')?.submit();
+            });
+        });
+    </script>
+}
 
 

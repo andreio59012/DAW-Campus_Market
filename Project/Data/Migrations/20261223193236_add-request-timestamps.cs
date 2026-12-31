@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace CampusMarket.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class addrequesttimestamps : Migration
+    public partial class Addrequesttimestamps : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
