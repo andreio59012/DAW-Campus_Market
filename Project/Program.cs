@@ -1,5 +1,6 @@
 using CampusMarket.Data;
 using CampusMarket.Models;
+using CampusMarket.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,8 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
 
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+
+builder.Services.AddHttpClient<IQueryService, OpenAIQueryService>();
 
 var app = builder.Build();
 
