@@ -29,9 +29,7 @@
 			<div class="d-flex flex-row gap-2 p-3">
 				@if (ViewBag.CanEditUser)
 				{
-					<form asp-controller="Users" asp-action="Edit" asp-route-id="@Model.Id">
-						<button type="submit" class="btn btn-success">Editează</button>
-					</form>
+					<a asp-controller="Users" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-success">Editează</a>
 				}
 				@if (ViewBag.CanDeleteUser)
 				{
