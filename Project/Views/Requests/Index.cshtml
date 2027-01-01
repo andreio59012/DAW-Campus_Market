@@ -44,7 +44,12 @@ else
 
 					case FreeformRequestType.Role:
 						<a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Show" asp-route-id="@request.RoleRequest?.UserId">
-							<h4 class="bi bi-person me-1"> @request.RoleRequest?.User?.UserName</h4>
+							@{
+								var currentUser = @request.RoleRequest?.User;
+								var fullName = $"{currentUser?.FirstName} {currentUser?.LastName}".Trim();
+								var displayName = string.IsNullOrWhiteSpace(fullName) ? currentUser?.UserName : fullName;
+							}
+							<h4 class="bi bi-person me-1">@displayName</h4>
 							<i>Cerere pentru rolul "Vânzător"</i>
 							<small>@request.RoleRequest?.StatusChangeDate</small>
 							<div class="card-text">

@@ -146,8 +146,14 @@
 
 								<p class="mb-2">@rev.Content</p>
 
+								@{
+									var currentUser = @rev.User;
+									var fullName = $"{currentUser?.FirstName} {currentUser?.LastName}".Trim();
+									var displayName = string.IsNullOrWhiteSpace(fullName) ? currentUser?.UserName : fullName;
+								}
+
 								<div class="d-flex justify-content-start align-items-center gap-2">
-									<strong><i class="bi bi-person me-1"> @rev.User?.UserName</i></strong>
+									<strong><i class="bi bi-person me-1"> @displayName</i></strong>
 									<small>@rev.Date</small>
 								</div>
 

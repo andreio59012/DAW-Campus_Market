@@ -2,25 +2,39 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav">
+<ul class="navbar-nav align-items-lg-center gap-1">
 @if (SignInManager.IsSignedIn(User))
 {
+    var currentUser = await UserManager.GetUserAsync(User);
+    var fullName = $"{currentUser?.FirstName} {currentUser?.LastName}".Trim();
+    var displayName = string.IsNullOrWhiteSpace(fullName) ? User.Identity?.Name : fullName;
+
     <li class="nav-item">
-        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Salut, @User.Identity?.Name!</a>
+        <a class="nav-link nav-icon-link fw-medium"
+            asp-area="Identity" asp-page="/Account/Manage/Index"
+            data-bs-toggle="tooltip" data-bs-placement="bottom" title="Contul meu">
+            <i class="bi bi-person-circle fs-5 me-1"></i>
+            <span>@displayName</span>
+        </a>
     </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                <button type="submit" class="nav-link btn btn-link text-dark">Deconectați-vă</button>
-        </form>
-    </li>
+        <li class="nav-item">
+            <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout"
+                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                <button type="submit" class="nav-link btn btn-link nav-icon-link nav-logout-link border-0"
+                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Deconectare">
+                    <i class="bi bi-box-arrow-right fs-5"></i>
+                    <span class="d-lg-none ms-2">Deconectare</span>
+                </button>
+            </form>
+        </li>
 }
 else
 {
     <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Înregistrați-vă</a>
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Înregistrare</a>
     </li>
     <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Conectați-vă</a>
+            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Conectare</a>
     </li>
 }
 </ul>
