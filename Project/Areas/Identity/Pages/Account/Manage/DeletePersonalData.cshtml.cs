@@ -62,7 +62,7 @@ public class DeletePersonalDataModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         RequirePassword = await _userManager.HasPasswordAsync(user);
@@ -74,7 +74,7 @@ public class DeletePersonalDataModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         RequirePassword = await _userManager.HasPasswordAsync(user);

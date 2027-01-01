@@ -58,7 +58,7 @@ public class IndexModel : PageModel
         ///     directly from your code. This API may change or be removed in future releases.
         /// </summary>
         [Phone]
-        [Display(Name = "Phone number")]
+        [Display(Name = "Număr de telefon")]
         public string? PhoneNumber { get; set; }
     }
 
@@ -80,7 +80,7 @@ public class IndexModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         await LoadAsync(user);
@@ -92,7 +92,7 @@ public class IndexModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         if (!ModelState.IsValid)
@@ -107,13 +107,13 @@ public class IndexModel : PageModel
             var setPhoneResult = await _userManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
             if (!setPhoneResult.Succeeded)
             {
-                StatusMessage = "Unexpected error when trying to set phone number.";
+                StatusMessage = "S-a întâmpinat o eroare.";
                 return RedirectToPage();
             }
         }
 
         await _signInManager.RefreshSignInAsync(user);
-        StatusMessage = "Your profile has been updated";
+        StatusMessage = "Profilul a fost schimbat";
         return RedirectToPage();
     }
 }
