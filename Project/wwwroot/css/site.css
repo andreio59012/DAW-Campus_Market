@@ -234,3 +234,17 @@ header .navbar .nav-item form {
             color: #FFB627;
         }
 }
+
+.empty-header {
+    color: #0F5C4D;
+}
+
+.empty-button {
+    background-color: #0F5C4D;
+    color: white;
+}
+
+.empty-button:hover {
+    background-color: #0F5C4D;
+    color: #FFB627;
+}

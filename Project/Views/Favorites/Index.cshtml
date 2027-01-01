@@ -11,9 +11,9 @@
 
 @if (!Model.Any())
 {
-    <h2 class="text-info">Momentan lista ta de favorite este goală. Explorează mai multe anunțuri și adaugă produsele favorite în listă</h2>
+    <h2 class="empty-header">Momentan lista ta de favorite este goală. Explorează mai multe anunțuri și adaugă produsele favorite în listă.</h2>
     <br />
-    <a class="btn btn-primary" asp-controller="Listings" asp-action="Index">Vezi anunțuri</a>
+    <a class="btn empty-button" asp-controller="Listings" asp-action="Index">Vezi anunțuri</a>
 }
 else
 {

@@ -11,9 +11,9 @@
 
 @if (!Model.Any())
 {
-	<h2 class="text-info">Momentan nu ai făcut nici o rezervare. Poți plasa o rezervare direct din coșul propriu!</h2>
+	<h2 class="empty-header">Momentan nu ai făcut nici o rezervare. Poți plasa o rezervare direct din coșul propriu.</h2>
 	<br />
-	<a class="btn btn-primary" asp-controller="CartItems" asp-action="Index">Vezi coșul</a>
+	<a class="btn empty-button" asp-controller="CartItems" asp-action="Index">Vezi coșul</a>
 }
 else
 {
