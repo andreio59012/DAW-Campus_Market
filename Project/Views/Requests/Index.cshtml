@@ -1,6 +1,6 @@
 ﻿@{ ViewBag.Title = "Cereri"; }
 
-<h2 class="text-center">Afișare cereri</h2>
+<h2 class="text-start">Cererile tale</h2>
 <br/>
 
 @if (ViewBag.Message != null)
@@ -10,7 +10,7 @@
 
 @if (ViewBag.UserIsNonSeller)
 {
-	<div class="d-flex justify-content-center gap-2">
+	<div class="d-flex justify-content-start gap-2">
 		<form method="post" asp-controller="Requests" asp-action="RoleNew">
 			<button class="btn btn-success" type="submit">Trimite o cerere nouă pentru rolul "Vânzător"</button>
 		</form>

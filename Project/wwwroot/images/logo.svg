@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64" width="200" height="64" role="img" aria-label="Campus Market">
+  <title>Campus Market</title>
+  <g>
+    <rect width="64" height="64" rx="15" fill="#0F5C4D" />
+    <path d="M24 25 V21 a8 8 0 0 1 16 0 V25" fill="none" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" />
+    <path d="M15 25 H49 L51.5 51 a4.5 4.5 0 0 1 -4.5 5 H17 a4.5 4.5 0 0 1 -4.5 -5 Z" fill="#FFFFFF" />
+    <path d="M32 33 L46 39.5 L32 46 L18 39.5 Z" fill="#0F5C4D" />
+    <path d="M25 43 V48 c0 2.6 14 2.6 14 0 V43 L32 46.2 Z" fill="#0F5C4D" />
+    <path d="M46 39.5 V47" stroke="#FFB627" stroke-width="2.4" stroke-linecap="round" />
+    <circle cx="46" cy="48.6" r="2" fill="#FFB627" />
+  </g>
+  <text x="78" y="29" font-family="Georgia, &#39;Times New Roman&#39;, serif" font-size="26" font-weight="700" fill="#0F5C4D">Campus</text>
+  <text x="78" y="55" font-family="Georgia, &#39;Times New Roman&#39;, serif" font-size="26" font-weight="700" fill="#FFB627">Market</text>
+</svg>

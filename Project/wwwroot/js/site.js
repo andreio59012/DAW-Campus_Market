@@ -49,3 +49,41 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }, 1000);
 });
+
+document.addEventListener("DOMContentLoaded", function () {
+    const nav = document.querySelector("header .navbar");
+    const container = nav?.querySelector(".container-fluid");
+
+    function updateNavbarCompact() {
+        if (!nav || !container) return;
+
+        if (window.innerWidth < 992) {
+            nav.classList.remove("nav-compact");
+            return;
+        }
+
+        nav.classList.remove("nav-compact");
+        if (container.scrollWidth > container.clientWidth + 1) {
+            nav.classList.add("nav-compact");
+        }
+    }
+
+    updateNavbarCompact();
+    window.addEventListener("resize", updateNavbarCompact);
+    window.addEventListener("load", updateNavbarCompact);
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateNavbarCompact);
+    }
+
+    const tooltipElements = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltipElements.forEach(el => {
+        new bootstrap.Tooltip(el, { trigger: 'hover' });
+
+        el.addEventListener('show.bs.tooltip', function (e) {
+            const label = el.querySelector('.nav-label');
+            if (label && getComputedStyle(label).display !== 'none') {
+                e.preventDefault();
+            }
+        });
+    });
+});;

@@ -2,7 +2,7 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject UserManager<ApplicationUser> UserManager
 
-<ul class="navbar-nav align-items-lg-center gap-1">
+<ul class="navbar-nav align-items-lg-center">
 @if (SignInManager.IsSignedIn(User))
 {
     var currentUser = await UserManager.GetUserAsync(User);
@@ -10,9 +10,7 @@
     var displayName = string.IsNullOrWhiteSpace(fullName) ? User.Identity?.Name : fullName;
 
     <li class="nav-item">
-        <a class="nav-link nav-icon-link fw-medium"
-            asp-area="Identity" asp-page="/Account/Manage/Index"
-            data-bs-toggle="tooltip" data-bs-placement="bottom" title="Contul meu">
+        <a class="nav-link nav-icon-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Contul meu">
             <i class="bi bi-person-circle fs-5 me-1"></i>
             <span>@displayName</span>
         </a>
@@ -20,10 +18,9 @@
         <li class="nav-item">
             <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout"
                   asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                <button type="submit" class="nav-link btn btn-link nav-icon-link nav-logout-link border-0"
-                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Deconectare">
+                <button type="submit" class="nav-link btn btn-link nav-icon-link nav-logout-link border-0 text-danger" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Deconectare">
                     <i class="bi bi-box-arrow-right fs-5"></i>
-                    <span class="d-lg-none ms-2">Deconectare</span>
+                    <span class="nav-label">Deconectare</span>
                 </button>
             </form>
         </li>
@@ -31,10 +28,16 @@
 else
 {
     <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Înregistrare</a>
+            <a class="nav-link text-success" asp-area="Identity" asp-page="/Account/Register" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Înregistrare">
+                <i class="bi bi-person-plus fs-5"></i>
+                <span>Înregistrare</span>
+            </a>
     </li>
     <li class="nav-item">
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Conectare</a>
+            <a class="nav-link text-info-emphasis" asp-area="Identity" asp-page="/Account/Login" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Conectare">
+                <i class="bi bi-box-arrow-in-left fs-5"></i>
+                <span>Conectare</span>
+            </a>
     </li>
 }
 </ul>

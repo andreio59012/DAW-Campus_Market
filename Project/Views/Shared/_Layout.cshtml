@@ -5,23 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - CampusMarket</title>
     <script type="importmap"></script>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/search.css" asp-append-version="true"/>
     <link rel="stylesheet" href="~/CampusMarket.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.9.1/dist/summernote-lite.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 </head>
 <body>
     <header>
         <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand order-1" asp-area="" asp-controller="Home" asp-action="Index">CampusMarket</a>
+                <a class="navbar-brand order-1 d-flex align-items-center py-0" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/logo.svg" alt="CampusMarket" style="height: 40px; width: auto;" asp-append-version="true" />
+                </a>
 
-                <button class="navbar-toggler order-2" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+                <button class="navbar-toggler order-2" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list fs-2"></i>
                 </button>
 
                 <partial name="_SearchPartial" />
@@ -29,55 +37,55 @@
                 <div class="navbar-collapse collapse justify-content-between order-4 order-lg-3">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Listings" asp-action="Index">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Listings" asp-action="Index" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Anunțuri">
                                 <span class="bi bi-clipboard fs-5"></span>
-                                <span>Anunțuri</span>
+                                <span class="nav-label">Anunțuri</span>
                             </a>
                         </li>
 
                         @if (User.IsInRole("User") || User.IsInRole("Seller") || User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Requests" asp-action="Index">
-                                    <span class="bi bi-receipt fs-5"></span>
-                                    <span>Cereri</span>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Requests" asp-action="Index" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Cereri">
+                                    <span class="bi bi-inbox fs-5"></span>
+                                    <span class="nav-label">Cereri</span>
                                 </a>
                             </li>
 
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-controller="Categories" asp-action="Index">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Categories" asp-action="Index" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Categorii">
                                         <span class="bi bi-card-list fs-5"></span>
-                                        <span>Categorii</span>
+                                        <span class="nav-label">Categorii</span>
                                     </a>
                                 </li>
 
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Index">
-                                        <span class="bi bi-file-person fs-5"></span>
-                                        <span>Utilizatori</span>
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Index" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Utilizatori">
+                                        <span class="bi bi-people fs-5"></span>
+                                        <span class="nav-label">Utilizatori</span>
                                     </a>
                                 </li>
                             }
 
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="CartItems" asp-action="Index">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="CartItems" asp-action="Index" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Coșul meu">
                                     <span class="bi bi-cart fs-5"></span>
-                                    <span>Coșul meu</span>
+                                    <span class="nav-label">Coșul meu</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Favorites" asp-action="Index">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Favorites" asp-action="Index" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Favorite">
                                     <span class="bi bi-heart fs-5"></span>
-                                    <span>Lista de favorite</span>
+                                    <span class="nav-label">Lista de favorite</span>
                                 </a>
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Reservations" asp-action="Index">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Reservations" asp-action="Index" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Rezervările mele">
                                     <span class="bi bi-receipt fs-5"></span>
-                                    <span>Rezervările tale</span>
+                                    <span class="nav-label">Rezervările mele</span>
                                 </a>
                             </li>
                         }
@@ -117,8 +125,8 @@
     </div>
 
     <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2027 - CampusMarket
+        <div class="container d-flex align-items-center justify-content-center gap-1">
+            <span>&copy; 2027 - Campus Market</span>                     
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

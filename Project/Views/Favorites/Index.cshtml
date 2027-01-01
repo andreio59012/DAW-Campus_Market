@@ -17,7 +17,7 @@
 }
 else
 {
-    <div class="cart-header d-flex justify-content-center align-items-end">
+    <div class="cart-header d-flex justify-content-star align-items-end">
         <h2>Lista ta de favorite</h2>
     </div>
 
@@ -26,10 +26,11 @@ else
         var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
         if (f.Listing is null) continue;
 
-        <hr />
+        <hr class="my-2" />
         <div class="card border-0">
-            <div class="card-body px-0 d-flex align-items-start justify-content-between gap-4">
-                <div class="details d-flex align-items-center">
+            <div class="card-body px-0 py-3 d-flex flex-column flex-sm-row align-items-sm--start justify-content-between gap-4">
+
+                <div class="details d-flex align-items-center gap-3 gap-md-4">
                     <div class="flex-shrink-0">
                         <a asp-controller="Listings" asp-action="Show" asp-route-id="@f.ListingId">
                             <img src="@f.Listing.Image"
@@ -81,12 +82,13 @@ else
                                 <span class="text-muted">(@f.Listing.RatingsCount)</span>
                             </div>
                         }
-                        <div class="text-muted small mb-3">
+
+                        <div class="text-muted small mb-0">
                             <span class="fw-semibold text-dark">Categorie:</span> @f.Listing.Category?.CategoryName
                         </div>
                     </div>
                 </div>
-                <div class="actions flex-column gap-3 align-items-end">
+                <div class="actions d-flex flex-sm-column gap-3 align-items-sm-end justify-content-between">
                     <div class="text-muted small">
                         @f.Listing.Price.ToString("0.00") Lei
                     </div>
