@@ -65,7 +65,7 @@ public class ResendEmailConfirmationModel : PageModel
         var user = await _userManager.FindByEmailAsync(Input.Email);
         if (user == null)
         {
-            ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
+            ModelState.AddModelError(string.Empty, "Link-ul de verificare a fost trimis. Vă rog verificați-vă email-ul.");
             return Page();
         }
 
@@ -85,10 +85,10 @@ public class ResendEmailConfirmationModel : PageModel
 
         await _emailSender.SendEmailAsync(
             storedEmail,
-            "Confirm your email",
-            $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+            "Confirmați-vă adresa de email",
+            $"Confirmați-vă adresa de email cu <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>acest link</a>.");
 
-        ModelState.AddModelError(string.Empty, "Verification email sent. Please check your email.");
+        ModelState.AddModelError(string.Empty, "Link-ul de verificare a fost trimis. Vă rog verificați-vă email-ul.");
         return Page();
     }
 }

@@ -60,7 +60,7 @@ public class ExternalLoginsModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         CurrentLogins = await _userManager.GetLoginsAsync(user);
@@ -83,7 +83,7 @@ public class ExternalLoginsModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         var result = await _userManager.RemoveLoginAsync(user, loginProvider, providerKey);
@@ -114,7 +114,7 @@ public class ExternalLoginsModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         var userId = await _userManager.GetUserIdAsync(user);

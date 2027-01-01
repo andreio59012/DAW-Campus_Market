@@ -63,7 +63,7 @@ public class TwoFactorAuthenticationModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         HasAuthenticator = await _userManager.GetAuthenticatorKeyAsync(user) != null;
@@ -79,7 +79,7 @@ public class TwoFactorAuthenticationModel : PageModel
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
-            return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            return NotFound($"Nu s-a putut accesa utilizatorul cu ID '{_userManager.GetUserId(User)}'.");
         }
 
         await _signInManager.ForgetTwoFactorClientAsync();
